@@ -1,0 +1,23 @@
+Arte de Circuito de Luz
+
+Se generaron las ilustraciones con la herramienta integrada ImageGen. Los cinco recursos WebP están en dist/arte. El terreno jugable, el haz y los mecanismos se dibujan con Canvas a partir del mapa de cada sala.
+
+Para los tres fondos se usaron estas descripciones, seguidas por la indicación común.
+
+acueducto.webp
+Un acueducto de piedra e hiedra al amanecer. En los planos lejanos hay grandes arcos escalonados sobre un río turquesa, cascadas finas, riscos azul petróleo y tejados de cobre. Sol de color albaricoque entre montañas, tercio superior izquierdo. Primer plano despejado para jugar.
+
+espinas.webp
+Gruta subterránea de amatista y pórfido. Un río subterráneo violeta se interna entre agujas de roca, arcos derruidos y pequeños helechos rojizos, grupos de cristales color frambuesa y luz fría que cae desde una abertura estrecha en la bóveda. Profundidad atmosférica, calma misteriosa.
+
+observatorio.webp
+Observatorio antiguo en lo alto de una montaña, de noche. Cúpula de cobre envejecido y anillos de un astrolabio monumental al fondo sobre un mar de nubes, luna creciente nívea en un cielo índigo con constelaciones delicadas, reflejos de oro viejo y cian. Siluetas rocosas en los laterales.
+
+Indicación común
+Panorama horizontal 16:9 para el fondo lejano de un videojuego de plataformas lateral. Pixel art original de 16 bits, píxeles cuadrados visibles, grupos de color dibujados a mano, siluetas elegantes y luz volumétrica escalonada, colores limitados. El paisaje cubre la imagen de borde a borde. Sin personajes, objetos jugables, plataformas de primer plano, texto ni interfaz.
+
+zorro.webp
+Hoja de sprites de animación pixel art original para videojuego de plataformas lateral de 16 bits. Fondo transparente real. Formato cuadrado con CUATRO celdas idénticas en una única cuadrícula invisible 2 por 2. En cada celda, un solo dibujo completo e independiente del MISMO pequeño zorro aventurero bípedo de perfil mirando a la DERECHA, cuerpo compacto, largas orejas triangulares oscuras, pelaje naranja cobrizo, hocico y punta de la cola crema, bufanda turquesa que ondea hacia atrás, botas de cuero y pequeño bolso. Arriba izquierda: de pie en reposo. Arriba derecha: corriendo con la pata delantera estirada. Abajo izquierda: corriendo con la otra pata adelantada. Abajo derecha: saltando con las patas recogidas. En todas las celdas las mismas proporciones, el mismo tamaño de cabeza y la misma escala absoluta de píxel; paleta controlada de 12 a 18 colores, píxeles grandes nítidos, contorno chocolate y azul marino selectivo, silueta legible a una altura de 32 píxeles. Cada dibujo ocupa solo el 70% central de su celda, con márgenes transparentes amplios, sin solapar celdas. Sin sombra proyectada, suelo, accesorios separados, texto, líneas de cuadrícula ni fondos.
+
+portal.webp
+Sprite único para un videojuego de plataformas lateral original de 16 bits: un portal alto de piedra verde petróleo y bronce antiguo, visto completamente de frente, simétrico, coronado por un precioso pequeño sol de ocho puntas y una gema color ámbar. Dos pilares biselados sostienen un arco escalonado adornado con una franja de incrustaciones, helechos diminutos en la base de las jambas y un umbral de piedra. La abertura interior es muy oscura y vacía para dibujar luz dentro durante el juego, casi dos tercios de la anchura. Objeto completo aislado sobre transparencia real con márgenes transparentes. Pixel art de píxeles anchos a baja resolución dibujados a mano, detalle de aventura clásica, centro frontal, sin perspectiva isométrica. Silueta compacta de aproximadamente 42 píxeles de ancho por 60 píxeles de alto, legible a escala de videojuego. Sin personajes, sin ambiente, sin suelo fuera del umbral, sin letras, sin halo fuera del arco.

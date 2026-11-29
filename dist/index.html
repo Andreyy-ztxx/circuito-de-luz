@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b20">
+  <meta name="description" content="Una aventura de plataformas, espejos y luz en tres salas.">
+  <title>Circuito de Luz</title>
+  <link rel="icon" href="arte/portal.webp" type="image/webp">
+  <link rel="preload" as="image" href="arte/acueducto.webp">
+  <link rel="stylesheet" href="estilos.css">
+  <script defer src="niveles.js"></script>
+  <script defer src="modelo.js"></script>
+  <script defer src="escena.js"></script>
+  <script defer src="juego.js"></script>
+</head>
+<body>
+  <main class="juego" aria-label="Circuito de Luz">
+    <header class="barra">
+      <div class="marca">
+        <canvas data-icono="sol" width="80" height="80" aria-hidden="true"></canvas>
+        <h1>Circuito <em>de Luz</em></h1>
+      </div>
+      <nav class="acciones" aria-label="Opciones del juego">
+        <button id="salas" class="boton-salas" type="button" title="Elegir sala">
+          <canvas data-icono="mapa" aria-hidden="true"></canvas><span>Salas</span>
+        </button>
+        <button id="sonido" class="icono" type="button" aria-label="Silenciar efectos" aria-pressed="true" title="Silenciar efectos">
+          <canvas data-icono="sonido" aria-hidden="true"></canvas>
+        </button>
+        <button id="ajustes" class="icono" type="button" aria-label="Menú de pausa" title="Menú de pausa (Esc)">
+          <canvas data-icono="engranaje" aria-hidden="true"></canvas>
+        </button>
+      </nav>
+    </header>
+
+    <div class="marco">
+      <div class="pantalla">
+        <canvas id="tablero" width="1280" height="704" tabindex="0" aria-label="Sala de plataformas y espejos" aria-describedby="objetivo controles"></canvas>
+        <div class="hud">
+          <div class="capitulo">
+            <span id="numero-sala">Sala 01 / 03</span>
+            <h2 id="nombre-sala">El acueducto</h2>
+          </div>
+          <div class="marcador">
+            <span title="Fragmentos de luz" aria-label="Fragmentos recogidos"><canvas data-icono="cristal" aria-hidden="true"></canvas><b id="contador">0/3</b></span>
+            <span title="Tiempo de juego" aria-label="Tiempo de juego"><canvas data-icono="reloj" aria-hidden="true"></canvas><b id="tiempo">00:00</b></span>
+          </div>
+        </div>
+        <i class="esquina sup-izq"></i><i class="esquina sup-der"></i><i class="esquina inf-izq"></i><i class="esquina inf-der"></i>
+      </div>
+      <footer class="pie">
+        <p id="objetivo" role="status"><span class="rombo" aria-hidden="true"></span><span id="pista">Busca la palanca junto al elevador.</span></p>
+        <div id="controles" class="teclado" aria-label="Controles de teclado">
+          <span><kbd>←</kbd><kbd>→</kbd> Mover</span>
+          <span><kbd>Espacio</kbd> Saltar</span>
+          <span><kbd>E</kbd> Accionar</span>
+        </div>
+      </footer>
+    </div>
+
+    <div class="mandos" aria-label="Controles táctiles">
+      <div class="movimiento">
+        <button type="button" data-control="izquierda" aria-label="Mover a la izquierda">◀</button>
+        <button type="button" data-control="derecha" aria-label="Mover a la derecha">▶</button>
+      </div>
+      <div class="movimiento">
+        <button type="button" data-control="salto">Saltar</button>
+        <button type="button" id="accion">Accionar</button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="menu" aria-labelledby="titulo-panel">
+    <div class="contenido-menu">
+      <div class="cabecera-menu">
+        <div><p class="detalle" id="detalle-panel"></p><h2 id="titulo-panel">Pausa</h2></div>
+        <button type="button" id="cerrar" class="icono cerrar" aria-label="Cerrar menú" title="Cerrar">×</button>
+      </div>
+      <section id="vista-pausa" class="lista-menu">
+        <button type="button" class="principal" id="continuar">Continuar</button>
+        <button type="button" id="reiniciar">Reiniciar sala</button>
+        <button type="button" id="volver-control">Volver al punto de control</button>
+        <button type="button" id="elegir">Elegir sala</button>
+        <p class="ayuda">Muévete con ← → o A/D. Mantén Espacio, ↑ o W para saltar más alto. Pulsa E junto a una palanca.</p>
+      </section>
+      <section id="vista-salas" hidden>
+        <div id="lista-salas" class="cartas"></div>
+      </section>
+      <section id="vista-victoria" hidden>
+        <div class="botin" aria-hidden="true"><canvas data-icono="sol"></canvas></div>
+        <div class="resultado">
+          <div><span>Fragmentos</span><strong id="fin-fragmentos"></strong></div>
+          <div><span>Tiempo</span><strong id="fin-tiempo"></strong></div>
+          <div><span>Caídas</span><strong id="fin-caidas"></strong></div>
+        </div>
+        <div class="lista-menu">
+          <button type="button" id="siguiente" class="principal">Siguiente sala</button>
+          <button type="button" id="repetir">Volver a jugar</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>

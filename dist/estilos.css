@@ -19,6 +19,8 @@ body {
   margin: 0;
   min-height: 100svh;
   display: grid;
+  /* Una sola columna que nunca es más ancha que la pantalla (importante en celular). */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: clamp(12px, 3vh, 36px) max(16px, env(safe-area-inset-right)) clamp(16px, 3.5vh, 40px) max(16px, env(safe-area-inset-left));
   background: radial-gradient(ellipse at 24% 20%, #293b36 0, transparent 54%),
@@ -35,7 +37,8 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 button:focus-visible, #tablero:focus-visible { outline: 2px solid #ffe19e; outline-offset: 3px; }
 button { color: var(--texto); }
 button:hover { color: #ffedc5; }
-.juego { width: min(100%, 1540px, max(680px, calc((100svh - 148px) * 1.667))); }
+/* min-width: 0 evita que un texto largo estire el juego más ancho que la pantalla del celular. */
+.juego { width: min(100%, 1540px, max(680px, calc((100svh - 148px) * 1.667))); min-width: 0; max-width: 100%; }
 .barra { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 0 2px 15px; }
 .marca, .acciones, .marcador, .marcador span, .teclado, .teclado span, .movimiento { display: flex; align-items: center; }
 .marca { gap: 11px; }
@@ -156,8 +159,11 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
   .acciones { pointer-events: auto; }
   .barra .marca, .barra #salas, .barra #sonido, .pie { display: none; }
   .juego { position: relative; }
-  .mandos { position: absolute; left: 8px; bottom: 7px; right: 59px; pointer-events: none; }
-  .mandos button { pointer-events: auto; min-height: 36px; min-width: 36px; background: #162d30d9; }
+  /* Celular acostado: los botones táctiles flotan sobre la parte de abajo del juego. */
+  .mandos { display: flex; justify-content: space-between; position: absolute; left: 8px; bottom: 7px; right: 59px; pointer-events: none; }
+  .mandos .movimiento { gap: 7px; }
+  .mandos button { pointer-events: auto; min-height: 40px; min-width: 44px; padding: 0 12px; background: #162d30d9; color: var(--marfil); font-weight: 650; touch-action: none; user-select: none; }
+  .teclado { display: none; }
   .hud { padding: 8px 14px 12px; }
   .capitulo h2 { font-size: 1.1rem; }
 }
@@ -183,13 +189,17 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
 .marcador [hidden] { display: none; }
 .energia { color: #8ff3e4; font-size: 1.05rem; }
 .energia b { font-size: 1.1rem; color: #c9fff6; }
-.energia .barra { display: block; width: 70px; height: 8px; border: 1px solid #78edde; border-radius: 2px; background: #10262a; overflow: hidden; }
-.energia .barra i { display: block; height: 100%; background: linear-gradient(90deg, #3fc4b4, #9ff8ec); transition: width .25s; }
+.barra-energia { display: block; width: 70px; height: 8px; border: 1px solid #78edde; border-radius: 2px; background: #10262a; overflow: hidden; }
+.barra-energia i { display: block; height: 100%; background: linear-gradient(90deg, #3fc4b4, #9ff8ec); transition: width .25s; }
 .energia.agotada, .energia.agotada b { color: #ff8f7a; }
-.energia.agotada .barra { border-color: #ff8f7a; }
-.energia.agotada .barra i { background: #ff8f7a; }
+.energia.agotada .barra-energia { border-color: #ff8f7a; }
+.energia.agotada .barra-energia i { background: #ff8f7a; }
 #fin-cristales { font-size: 1.5rem; line-height: 1; color: #78edde; letter-spacing: .12em; }
 @media (max-width: 600px) and (orientation: portrait) {
   .marcador span + span, .capitulo > span { display: none; }
   .marcador { white-space: nowrap; }
+  /* Celular vertical: botones táctiles más grandes, cómodos para el pulgar. */
+  .mandos { margin-top: 14px; }
+  .mandos button { min-height: 56px; min-width: 60px; font-size: 1.05rem; }
+  .barra-energia { width: 48px; }
 }

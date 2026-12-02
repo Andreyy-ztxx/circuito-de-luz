@@ -1,14 +1,35 @@
 'use strict';
 
-// El mundo se dibuja en píxeles de arte. El lienzo visible tiene resolución doble.
+// ============================================================
+//  ESCENA: dibuja el nivel en el canvas.
+// ------------------------------------------------------------
+//  Este archivo no decide nada: solo pinta lo que calcularon
+//  "rayo.js" (el camino de la luz) y "reglas.js" (si el portal abre).
+//
+//  Orden en que se dibuja cada cuadro (lo de abajo tapa lo de arriba):
+//    1. el fondo (imagen de la carpeta "arte"),
+//    2. la capa fija del nivel (piedras, mástiles, cadenas),
+//    3. agua y espinas, la luz y los pesos (modo energía),
+//    4. espejos, palancas, receptores, emisor y portal,
+//    5. el zorro y las chispas.
+//
+//  Cuando lleguen los assets de los compañeros, lo que cambia es
+//  el dibujo de cada pieza (por ejemplo receptor() y receptorDePaso()),
+//  no la lógica del juego.
+// ============================================================
+
+// Cada casilla mide 32 píxeles de arte. El canvas visible tiene el doble de resolución.
 const baldosa = 32;
+// Colores de cada fondo: las piedras y el agua cambian de tono según el modo.
 const temas = {
   acueducto: { sombra: '#202f37', roca: '#53605a', veta: '#77826a', cara: '#a09069', borde: '#cfbf89', musgo: '#70a06c', hojas: '#b5cc77', agua: '#236c76' },
   espinas: { sombra: '#261e39', roca: '#51425c', veta: '#71627c', cara: '#93778a', borde: '#d3a4ac', musgo: '#ac668c', hojas: '#efabd0', agua: '#51426e' },
   observatorio: { sombra: '#172b42', roca: '#40526a', veta: '#688196', cara: '#948675', borde: '#dcbe83', musgo: '#67989a', hojas: '#a7c6b4', agua: '#283d68' },
 };
-const esmaltes = { 1: '#ffbb5f', 2: '#79e2cf', 3: '#f19abe', 4: '#a7b7ff' };
+// Color de cada espejo de palanca (el mismo color lo lleva su palanca).
+const esmaltes = { 1: '#ffbb5f', 2: '#79e2cf', 3: '#f19abe', 4: '#a7b7ff', 5: '#c8f08a', 6: '#ffd9a0' };
 
+// Carga una imagen de la carpeta "arte". Mientras no termina de cargar, se dibuja algo simple en su lugar.
 function imagenLocal(ruta) {
   const imagen = new Image();
   imagen.src = ruta;
@@ -18,11 +39,15 @@ function imagenLocal(ruta) {
 const zorro = imagenLocal('arte/zorro.webp');
 const portal = imagenLocal('arte/portal.webp');
 
+// ---------- Herramientas de dibujo básicas (las usan todas las piezas) ----------
+
+// Rectángulo relleno, con las esquinas redondeadas al píxel para que se vea pixel art.
 function caja(ctx, x, y, w, h, color) {
   ctx.fillStyle = color;
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
+// Línea que pasa por varios puntos [x, y].
 function trazo(ctx, puntos, color, ancho = 1) {
   ctx.beginPath();
   ctx.moveTo(...puntos[0]);
@@ -32,6 +57,7 @@ function trazo(ctx, puntos, color, ancho = 1) {
   ctx.stroke();
 }
 
+// Figura rellena (un polígono) a partir de sus esquinas.
 function forma(ctx, puntos, color) {
   ctx.beginPath();
   ctx.moveTo(...puntos[0]);
@@ -41,6 +67,7 @@ function forma(ctx, puntos, color) {
   ctx.fill();
 }
 
+// Círculo relleno.
 function disco(ctx, x, y, radio, color) {
   ctx.beginPath();
   ctx.arc(x, y, radio, 0, Math.PI * 2);
@@ -48,6 +75,7 @@ function disco(ctx, x, y, radio, color) {
   ctx.fill();
 }
 
+// Brillo redondo que se desvanece hacia afuera (para lo que está encendido).
 function halo(ctx, x, y, radio, color) {
   const gradiente = ctx.createRadialGradient(x, y, 0, x, y, radio);
   gradiente.addColorStop(0, color);
@@ -56,10 +84,12 @@ function halo(ctx, x, y, radio, color) {
   ctx.fillRect(x - radio, y - radio, radio * 2, radio * 2);
 }
 
+// Destello de 4 puntas (donde la luz choca o se acaba).
 function estrella(ctx, x, y, radio, color) {
   forma(ctx, [[x, y-radio], [x+1, y-1], [x+radio, y], [x+1, y+1], [x, y+radio], [x-1, y+1], [x-radio, y], [x-1, y-1]], color);
 }
 
+// Rombo de cristal (lo usan los íconos de la barra de arriba).
 function cristal(ctx, x, y, radio, tono = '#78edde') {
   forma(ctx, [[x, y-radio], [x+radio*0.72, y-1], [x, y+radio], [x-radio*0.72, y-1]], '#163637');
   forma(ctx, [[x, y-radio+1], [x+radio*0.57, y-1], [x, y+radio-2], [x-radio*0.57, y-1]], tono);
@@ -67,6 +97,7 @@ function cristal(ctx, x, y, radio, tono = '#78edde') {
   forma(ctx, [[x, y], [x+radio*0.57, y-1], [x, y+radio-2]], '#309eab');
 }
 
+// Placa pequeña con una letra: así se sabe qué palanca gira qué espejo.
 function insignia(ctx, x, y, letra, color) {
   caja(ctx, x-4, y-5, 9, 10, '#202d32');
   caja(ctx, x-5, y-4, 11, 8, '#29343b');
@@ -78,11 +109,15 @@ function insignia(ctx, x, y, letra, color) {
   ctx.fillText(letra, x+0.3, y+0.7);
 }
 
+// Convierte una casilla (x, y) en el píxel de su centro.
 function centro(posicion) {
   return [(posicion.x + 0.5) * baldosa, (posicion.y + 0.5) * baldosa];
 }
 
-// La semilla mantiene quietos los detalles de piedra y vegetación.
+// ---------- Decorado del nivel ----------
+
+// Números "al azar" pero siempre los mismos para la misma semilla:
+// así las grietas y el musgo no cambian de lugar en cada cuadro.
 function semilla(inicial) {
   let estado = inicial;
   return () => {
@@ -91,11 +126,13 @@ function semilla(inicial) {
   };
 }
 
+// Lo que sostiene una plataforma: arcos (acueducto), estalactitas (espinas) o vigas (observatorio).
 function soportes(ctx, nivel, x, y, ancho, tema) {
   if (y >= (nivel.mapa.length-1) * baldosa) return;
   ctx.save();
   ctx.globalAlpha = 0.78;
-  if (nivel.id === 'acueducto') {
+  const suelo = (nivel.mapa.length-1)*baldosa;
+  if (nivel.tema === 'acueducto') {
     const arcos = Math.max(1, Math.round(ancho / 67));
     const paso = ancho / arcos;
     for (let i = 0; i < arcos; i++) {
@@ -103,21 +140,21 @@ function soportes(ctx, nivel, x, y, ancho, tema) {
       const radio = paso / 2 - 6;
       const base = y + 26 + radio;
       ctx.beginPath();
-      ctx.moveTo(cx-radio, 352);
+      ctx.moveTo(cx-radio, suelo);
       ctx.lineTo(cx-radio, base);
       ctx.arc(cx, base, radio, Math.PI, 2*Math.PI);
-      ctx.lineTo(cx+radio, 352);
+      ctx.lineTo(cx+radio, suelo);
       ctx.strokeStyle = '#334c51';
       ctx.lineWidth = 9;
       ctx.stroke();
       for (const lateral of [-1, 1]) {
         const px = cx + lateral * radio;
         caja(ctx, px-6, base+1, 12, 6, '#69796e');
-        caja(ctx, px-4, base+7, 2, 352-base, '#84907c');
-        for (let py = base+22; py < 352; py += 20) caja(ctx, px-4, py, 8, 2, '#455d5b');
+        caja(ctx, px-4, base+7, 2, suelo-base, '#84907c');
+        for (let py = base+22; py < suelo; py += 20) caja(ctx, px-4, py, 8, 2, '#455d5b');
       }
     }
-  } else if (nivel.id === 'espinas') {
+  } else if (nivel.tema === 'espinas') {
     for (const px of [x+12, x+ancho-12]) {
       for (let py = 0; py < y; py += 9) {
         caja(ctx, px, py, 3, 5, '#493846');
@@ -133,6 +170,7 @@ function soportes(ctx, nivel, x, y, ancho, tema) {
   ctx.restore();
 }
 
+// Un tramo de piedra (las casillas "#"): ladrillos, musgo arriba y lianas colgando.
 function plataforma(ctx, nivel, x, y, ancho, tema) {
   const azar = semilla(71 + x * 19 + y * 31);
   const fondo = y >= (nivel.mapa.length-1) * baldosa;
@@ -175,6 +213,7 @@ function plataforma(ctx, nivel, x, y, ancho, tema) {
   }
 }
 
+// Poste vertical que sostiene a un espejo o al emisor desde el suelo.
 function mastil(ctx, x, arriba, abajo) {
   caja(ctx, x-3, arriba, 6, abajo-arriba, '#344348');
   caja(ctx, x-2, arriba, 1, abajo-arriba, '#a18b61');
@@ -186,51 +225,54 @@ function mastil(ctx, x, arriba, abajo) {
   caja(ctx, x-6, abajo-4, 12, 4, '#4a514a');
 }
 
+
+// Capa fija del nivel: piedras, suelo, mástiles de los espejos y cadenas de los receptores.
+// Como no cambia durante la partida, la dibujamos UNA sola vez en un canvas aparte
+// y en cada cuadro solo la copiamos (es mucho más rápido).
+// Devolverá la "escena": esa capa, el fondo, los ángulos de los espejos y las chispas.
 function crearEscena(nivel) {
   const capa = document.createElement('canvas');
   capa.width = nivel.mapa[0].length * baldosa;
   capa.height = nivel.mapa.length * baldosa;
   const ctx = capa.getContext('2d');
-  const tema = temas[nivel.id];
-  // Los espejos de una misma columna comparten un soporte del observatorio.
+  const tema = temas[nivel.tema];
+  const suelo = nivel.mapa.length - 2;
+  // Espejos y emisor se apoyan en un mástil que baja hasta el suelo.
   const columnas = new Map();
-  for (const [pieza, posicion] of Object.entries(nivel.posiciones)) {
-    if (pieza !== 'E' && !(pieza in nivel.orientacionesIniciales)) continue;
-    columnas.set(posicion.x, Math.min(posicion.y, columnas.get(posicion.x) ?? Infinity));
-  }
-  for (const [col, fila] of columnas) {
-    let suelo = fila+1;
-    while (suelo < nivel.mapa.length && nivel.mapa[suelo][col] !== '#') suelo++;
-    mastil(ctx, (col+0.5)*baldosa, (fila+0.5)*baldosa, suelo*baldosa);
-  }
-  for (const sensor of ['L', 'R', 'P']) {
-    if (!nivel.posiciones[sensor]) continue;
-    const [cx, cy] = centro(nivel.posiciones[sensor]);
-    let y = cy-13;
-    while (y > 0 && contenido(nivel.mapa, Math.floor(cx/baldosa), Math.floor(y/baldosa)) !== '#') {
-      caja(ctx, cx-1, y-5, 2, 5, '#454d46');
-      caja(ctx, cx-1, y-5, 1, 2, '#c0ad82');
-      y -= 5;
+  nivel.mapa.forEach((fila, y) => [...fila].forEach((pieza, x) => {
+    if (y < suelo && (pieza === 'E' || pieza === '/' || pieza === '\\' || /[1-9]/.test(pieza))) {
+      columnas.set(x, Math.min(y, columnas.get(x) ?? Infinity));
     }
-  }
+  }));
+  for (const [col, fila] of columnas) mastil(ctx, (col+0.5)*baldosa, (fila+0.5)*baldosa, suelo*baldosa);
+  // Los receptores cuelgan de una cadena desde arriba.
+  nivel.mapa.forEach((fila, y) => [...fila].forEach((pieza, x) => {
+    if (pieza !== 'R' && pieza !== 'o') return;
+    const [cx, cy] = centro({ x, y });
+    for (let py = cy-12; py > 0; py -= 5) {
+      caja(ctx, cx-1, py-5, 2, 5, '#454d46');
+      caja(ctx, cx-1, py-5, 1, 2, '#c0ad82');
+    }
+  }));
   nivel.mapa.forEach((fila, y) => {
     for (const tramo of fila.matchAll(/#+/g)) {
       plataforma(ctx, nivel, tramo.index*baldosa, y*baldosa, tramo[0].length*baldosa, tema);
     }
   });
-  const azar = semilla(310 + nivel.posiciones.S.x);
+  const azar = semilla(310 + nivel.numero);
   const motas = Array.from({length: 28}, () => ({ x: azar()*capa.width, y: azar()*capa.height, fase: azar()*7 }));
   const angulos = {};
-  for (const [id, orientacion] of Object.entries(nivel.orientacionesIniciales)) {
-    angulos[id] = anguloEspejo(orientacion);
-  }
-  return { capa, fondo: imagenLocal(nivel.fondo), tema, motas, angulos, particulas: [], camara: null };
+  for (const [id, orientacion] of Object.entries(nivel.orientacionesIniciales)) angulos[id] = anguloEspejo(orientacion);
+  const tinte = 'hue-rotate(' + ((nivel.numero % 5) * 14 - 28) + 'deg)';
+  return { capa, fondo: imagenLocal(nivel.fondo), tinte, tema, motas, angulos, particulas: [], camara: null };
 }
 
+// El espejo se dibuja como una barra girada: / es -45°, \ es +45°.
 function anguloEspejo(orientacion) {
-  return orientacion === 'ascendente' ? -Math.PI/4 : Math.PI/4;
+  return orientacion === '/' ? -Math.PI/4 : Math.PI/4;
 }
 
+// Lanza chispitas desde un punto (al girar una palanca, al caer, al aterrizar).
 function chispear(escena, x, y, color, cantidad = 10) {
   for (let i = 0; i < cantidad; i++) {
     escena.particulas.push({
@@ -240,6 +282,8 @@ function chispear(escena, x, y, color, cantidad = 10) {
   }
 }
 
+// Animaciones de cada cuadro: los espejos giran suavemente hacia su nueva
+// posición y las chispas se mueven, caen y desaparecen.
 function actualizarEscena(escena, partida, dt) {
   for (const [id, orientacion] of Object.entries(partida.orientaciones)) {
     const meta = anguloEspejo(orientacion);
@@ -254,12 +298,17 @@ function actualizarEscena(escena, partida, dt) {
   escena.particulas = escena.particulas.filter(p => p.vida > 0);
 }
 
+// El fondo: la imagen del modo (se mueve un poquito con la cámara), una capa
+// oscura encima para que se lean bien las piezas y motas de polvo flotando.
 function dibujarFondo(ctx, escena, ancho, alto, t) {
   if (escena.fondo.naturalWidth) {
     ctx.imageSmoothingEnabled = true;
     const fraccion = escena.camara / Math.max(1, escena.capa.width-ancho);
     const extra = 8;
+    // Cada nivel tiñe un poco distinto el mismo fondo de su zona.
+    ctx.filter = escena.tinte;
     ctx.drawImage(escena.fondo, -extra-fraccion*extra, -3, ancho+extra*3, alto+6);
+    ctx.filter = 'none';
   } else {
     caja(ctx, 0, 0, ancho, alto, '#243f4b');
   }
@@ -279,32 +328,9 @@ function dibujarFondo(ctx, escena, ancho, alto, t) {
   ctx.globalAlpha = 1;
 }
 
-function dibujarElevador(ctx, partida) {
-  const e = partida.elevador;
-  const x = e.x*baldosa, y = e.y*baldosa, ancho = e.ancho*baldosa;
-  const color = partida.circuito.sensor === 'L' ? '#ffdd85' : '#b99858';
-  for (const px of [x+6, x+ancho-6]) {
-    const superior = e.arriba*baldosa-12;
-    const inferior = e.abajo*baldosa;
-    trazo(ctx, [[px, superior], [px, inferior]], '#2d4140', 3);
-    for (let py = superior+4; py < inferior; py += 7) caja(ctx, px-1, py, 2, 3, '#99855c');
-    disco(ctx, px, superior, 5, '#293639');
-    disco(ctx, px, superior, 3, '#ae935e');
-    disco(ctx, px, superior, 1, '#3d524b');
-  }
-  forma(ctx, [[x-2,y], [x+ancho+2,y], [x+ancho,y+8], [x+ancho-10,y+12], [x+10,y+12], [x,y+8]], '#29383b');
-  caja(ctx, x, y+1, ancho, 4, '#a87b48');
-  caja(ctx, x, y, ancho, 1, '#eed092');
-  caja(ctx, x+5, y+6, ancho-10, 3, '#526257');
-  for (let px = x+6; px < x+ancho; px += 13) {
-    caja(ctx, px, y+1, 3, 7, '#5a5548');
-    caja(ctx, px, y+1, 2, 2, '#e5c48b');
-  }
-  trazo(ctx, [[x+ancho/2-3, y+8], [x+ancho/2, y+5], [x+ancho/2+3, y+8]], color, 2);
-}
 
-function peligrosYPuente(ctx, partida, t) {
-  const { nivel } = partida;
+// Espinas (^) y agua con olas (~).
+function peligros(ctx, nivel, t) {
   for (const {x, y, pieza} of nivel.peligros) {
     const px=x*baldosa, py=y*baldosa;
     if (pieza === '^') {
@@ -316,7 +342,7 @@ function peligrosYPuente(ctx, partida, t) {
       }
     } else {
       const superficie=py+12;
-      caja(ctx, px, superficie+1, 32, 20, temas[nivel.id].agua);
+      caja(ctx, px, superficie+1, 32, 20, temas[nivel.tema].agua);
       for (let i=0; i<32; i+=4) {
         const ola = Math.sin((px+i)*0.105+t*2);
         caja(ctx, px+i, superficie+ola, 4, 2, '#82c9c0');
@@ -324,31 +350,17 @@ function peligrosYPuente(ctx, partida, t) {
       }
     }
   }
-  const activa = partida.circuito.sensor === 'P';
-  nivel.mapa.forEach((fila, y) => {
-    for (const puente of fila.matchAll(/=+/g)) {
-      const px=puente.index*baldosa, py=y*baldosa, ancho=puente[0].length*baldosa;
-      if (activa) {
-        caja(ctx, px, py, ancho, 2, '#d5ffed');
-        caja(ctx, px, py+2, ancho, 4, '#77cec4');
-        for (let dx=0; dx<ancho; dx+=8) {
-          trazo(ctx, [[px+dx,py+2], [px+dx+4,py+7], [px+dx+8,py+2]], '#378e99', 1);
-        }
-      } else {
-        for (let dx=0; dx<ancho; dx+=14) caja(ctx, px+dx, py, 3, 1, '#7db7ba');
-      }
-    }
-  });
 }
 
+// La luz: una línea por los centros de las casillas del camino (los vértices del grafo).
+// Se dibuja en varias capas (ancha y tenue, luego fina y brillante) para que parezca que brilla.
+// Si la luz choca o se queda sin energía, se marca el punto donde se cortó.
 function dibujarRayo(ctx, partida, t) {
-  const circuito = partida.circuito;
-  const puntos = circuito.camino.map(centro);
-  const ultimo = circuito.camino[circuito.camino.length-1];
-  if (circuito.repetido) puntos.push(centro(circuito.repetido));
-  if (circuito.final === 'límite') {
-    const dir = direccionDeSalida(partida.nivel.mapa, partida.orientaciones, ultimo);
-    const [dx, dy] = desplazamientos[dir];
+  const { recorrido, nivel } = partida;
+  const puntos = recorrido.camino.map(centro);
+  const corte = recorrido.final === 'choque' || recorrido.final === 'sin energía';
+  if (corte) {
+    const [dx, dy] = desplazamientos[recorrido.salida];
     const [x, y] = puntos[puntos.length-1];
     puntos.push([x+dx*baldosa/2, y+dy*baldosa/2]);
   }
@@ -363,13 +375,51 @@ function dibujarRayo(ctx, partida, t) {
   ctx.lineDashOffset = -t*28;
   trazo(ctx, puntos, '#ffffff', 2);
   ctx.restore();
-  if (circuito.final === 'límite') {
-    const [x,y] = puntos[puntos.length-1];
-    halo(ctx,x,y,9,'rgba(255,182,69,0.63)');
-    estrella(ctx,x,y,2+Math.sin(t*6),'#ffeb9c');
+  const [x, y] = puntos[puntos.length-1];
+  if (recorrido.final === 'sin energía') {
+    halo(ctx, x, y, 12, 'rgba(255,90,70,0.7)');
+    estrella(ctx, x, y, 3+Math.sin(t*8), '#ff8f7a');
+  } else if (corte) {
+    halo(ctx, x, y, 9, 'rgba(255,182,69,0.63)');
+    estrella(ctx, x, y, 2+Math.sin(t*6), '#ffeb9c');
   }
 }
 
+// Modo energía: el grafo con pesos. Cada tramo posible entre dos vértices
+// (emisor, espejos, receptor) se dibuja tenue con su peso escrito encima;
+// los tramos que usa la luz ahora mismo se resaltan.
+function dibujarPesos(ctx, partida) {
+  const { nivel, recorrido } = partida;
+  if (!nivel.tramos.length) return;
+  const usados = tramosUsados(nivel, recorrido.camino);
+  ctx.save();
+  ctx.setLineDash([3, 4]);
+  for (const tramo of nivel.tramos) {
+    if (!usados.has(tramo.clave)) trazo(ctx, [centro(tramo.desde), centro(tramo.hasta)], 'rgba(200,240,230,0.45)', 1.5);
+  }
+  ctx.restore();
+  for (const tramo of nivel.tramos) {
+    const [x1, y1] = centro(tramo.desde), [x2, y2] = centro(tramo.hasta);
+    // La etiqueta va al lado de la línea para no tapar la luz.
+    const horizontal = y1 === y2;
+    const x = (x1 + x2) / 2 + (horizontal ? 0 : 11);
+    const y = (y1 + y2) / 2 + (horizontal ? -11 : 0);
+    const usado = usados.has(tramo.clave);
+    const texto = String(tramo.peso);
+    const ancho = 6 + texto.length * 6;
+    caja(ctx, x - ancho/2 - 1, y - 7, ancho + 2, 14, '#14262a');
+    caja(ctx, x - ancho/2, y - 6, ancho, 12, usado ? '#ffd27a' : '#2c4a4c');
+    ctx.fillStyle = usado ? '#2a2216' : '#dff7ef';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(texto, x + 0.3, y + 0.7);
+  }
+}
+
+// ---------- Piezas del nivel ----------
+
+// Emisor (E): el cañón de donde sale la luz.
 function emisor(ctx, x, y, direccion, t) {
   ctx.save();
   ctx.translate(x, y);
@@ -387,15 +437,18 @@ function emisor(ctx, x, y, direccion, t) {
   ctx.restore();
 }
 
-function espejo(ctx, x, y, id, angulo) {
-  const color = esmaltes[id];
+// Espejo de palanca: lleva la letra de su palanca. Espejo fijo: marco de piedra, sin letra.
+function espejo(ctx, x, y, angulo, id) {
+  const fijo = !id;
   disco(ctx,x,y+1,16,'#213638');
-  disco(ctx,x,y,14,'#b08b50');
-  disco(ctx,x,y,12,'#3e5a57');
+  disco(ctx,x,y,14,fijo ? '#6d6a5c' : '#b08b50');
+  disco(ctx,x,y,12,fijo ? '#3c4442' : '#3e5a57');
   disco(ctx,x,y,9,'#213e40');
-  for (const [dx,dy] of [[0,-14],[-14,0],[14,0],[0,14]]) {
-    caja(ctx,x+dx-2,y+dy-2,4,4,'#ceac67');
-    caja(ctx,x+dx-1,y+dy-2,2,1,'#ffe4a2');
+  if (!fijo) {
+    for (const [dx,dy] of [[0,-14],[-14,0],[14,0],[0,14]]) {
+      caja(ctx,x+dx-2,y+dy-2,4,4,'#ceac67');
+      caja(ctx,x+dx-1,y+dy-2,2,1,'#ffe4a2');
+    }
   }
   ctx.save();
   ctx.translate(x,y);
@@ -404,17 +457,17 @@ function espejo(ctx, x, y, id, angulo) {
   caja(ctx,-14,-2,28,4,'#68adbc');
   caja(ctx,-13,-2,26,1,'#e2ffff');
   caja(ctx,-9,-1,6,1,'#c2eeec');
-  caja(ctx,-16,-3,3,6,'#c99b59');
-  caja(ctx,13,-3,3,6,'#c99b59');
+  caja(ctx,-16,-3,3,6,fijo ? '#8c8878' : '#c99b59');
+  caja(ctx,13,-3,3,6,fijo ? '#8c8878' : '#c99b59');
   ctx.restore();
-  insignia(ctx,x+12,y+13,String.fromCharCode(64+Number(id)),color);
+  if (!fijo) insignia(ctx,x+12,y+13,String.fromCharCode(64+Number(id)),esmaltes[id]);
 }
 
-function palancaDibujada(ctx, x, y, id, orientacion, palancaActiva) {
-  const color=esmaltes[palancas[id]];
+// Palanca del suelo: se inclina hacia el mismo lado que su espejo y brilla si el zorro está cerca.
+function palancaDibujada(ctx, x, y, letra, color, orientacion, activa) {
   const alto=y+9;
-  const extremo=orientacion==='ascendente' ? x+6 : x-6;
-  if (palancaActiva) halo(ctx,x,y,21,'rgba(255,221,133,0.29)');
+  const extremo=orientacion==='/' ? x+6 : x-6;
+  if (activa) halo(ctx,x,y,21,'rgba(255,221,133,0.29)');
   forma(ctx, [[x-13,alto+4],[x-9,alto-1],[x+9,alto-1],[x+13,alto+4],[x+12,alto+7],[x-13,alto+7]], '#233b3b');
   caja(ctx,x-10,alto+2,20,2,'#ac8952');
   trazo(ctx,[[x,alto+1],[extremo,y-7]],'#293639',4);
@@ -422,25 +475,35 @@ function palancaDibujada(ctx, x, y, id, orientacion, palancaActiva) {
   disco(ctx,extremo,y-8,4,'#303a3c');
   disco(ctx,extremo,y-8,2.7,color);
   disco(ctx,x,alto,3,'#bc9659');
-  insignia(ctx,x+11,alto+2,id.toUpperCase(),color);
+  insignia(ctx,x+11,alto+2,letra.toUpperCase(),color);
 }
 
-function receptor(ctx,x,y,tipo,activo,t) {
-  const color = activo ? '#fff0b1' : '#91b4ae';
-  if (activo) halo(ctx,x,y,24,'rgba(255,214,109,0.48)');
+// Receptor final (R): abre el portal. Receptor de paso (o): se enciende y la luz sigue.
+// Cuando lleguen los assets: receptor() pasa a ser la copa (apagada / encendida)
+// y receptorDePaso() el aro (apagado / encendido); solo cambia el dibujo.
+function receptor(ctx, x, y, encendido, t) {
+  const color = encendido ? '#fff0b1' : '#91b4ae';
+  if (encendido) halo(ctx,x,y,24,'rgba(255,214,109,0.48)');
   forma(ctx,[[x,y-16],[x+12,y-7],[x+12,y+6],[x,y+17],[x-12,y+6],[x-12,y-7]],'#263b40');
   forma(ctx,[[x,y-14],[x+10,y-6],[x+10,y+5],[x,y+14],[x-10,y+5],[x-10,y-6]],'#bd9a60');
-  forma(ctx,[[x,y-11],[x+8,y-5],[x+8,y+4],[x,y+11],[x-8,y+4],[x-8,y-5]],activo?'#a16b35':'#344f50');
-  if (tipo === 'L') {
-    for (const dy of [-1,3]) trazo(ctx,[[x-4,y+dy],[x,y+dy-4],[x+4,y+dy]],color,1.8);
-  } else if (tipo === 'P') {
-    trazo(ctx,[[x-5,y+3],[x-5,y-3],[x-2,y],[x+2,y],[x+5,y-3],[x+5,y+3]],color,1.4);
-  } else {
-    estrella(ctx,x,y,6,color);
-  }
-  if (activo) estrella(ctx,x+8,y-9,2+Math.sin(t*3),'#fff4cd');
+  forma(ctx,[[x,y-11],[x+8,y-5],[x+8,y+4],[x,y+11],[x-8,y+4],[x-8,y-5]],encendido?'#a16b35':'#344f50');
+  forma(ctx,[[x,y-6],[x+5,y],[x,y+6],[x-5,y]],color);
+  if (encendido) disco(ctx,x,y,2+Math.sin(t*3)*0.6,'#fffbe8');
 }
 
+function receptorDePaso(ctx, x, y, estado, t) {
+  // estado: 'apagado' | 'encendido' | 'repetido'
+  const luz = { apagado: '#5f7c78', encendido: '#ffe48f', repetido: '#ff7b66' }[estado];
+  if (estado !== 'apagado') halo(ctx, x, y, 18, estado === 'repetido' ? 'rgba(255,100,80,0.55)' : 'rgba(255,214,109,0.45)');
+  disco(ctx, x, y, 10, '#263b40');
+  disco(ctx, x, y, 8.5, '#bd9a60');
+  disco(ctx, x, y, 6.5, '#2c4547');
+  // Anillo hueco: por dentro pasa la luz.
+  disco(ctx, x, y, 5, luz);
+  disco(ctx, x, y, 2.6, estado === 'apagado' ? '#2c4547' : '#fff7d6');
+}
+
+// Portal (G): cerrado es una pared; abierto se llena de luz verde y deja pasar al zorro.
 function puerta(ctx,x,y,abierta,t) {
   const base = y + baldosa/2;
   const alto = 55, ancho = 38;
@@ -479,6 +542,8 @@ function puerta(ctx,x,y,abierta,t) {
 // Apoyo, suspensión, apoyo contrario y suspensión. La fase sigue la distancia recorrida.
 const cicloCarrera = [1, 3, 2, 3];
 
+// El zorro: escoge un cuadro de la hoja de sprites (quieto, corriendo o saltando)
+// y lo voltea si mira a la izquierda.
 function dibujarJugador(ctx,jugador) {
   const [x] = centro(jugador);
   const base = (jugador.y + pies)*baldosa;
@@ -509,7 +574,12 @@ function dibujarJugador(ctx,jugador) {
   ctx.restore();
 }
 
+// ---------- Dibujo de cada cuadro ----------
+
+// Dibuja todo el nivel. Se llama unas 60 veces por segundo desde "juego.js".
+// La cámara sigue al zorro de lado a lado sin salirse del mapa.
 function dibujarEscena(ctx, escena, partida, t, ancho) {
+  const { nivel, recorrido } = partida;
   const alto = escena.capa.height;
   const limite = escena.capa.width - ancho;
   const objetivo = Math.max(0, Math.min(limite,(partida.jugador.x+0.5)*baldosa - ancho/2));
@@ -519,29 +589,33 @@ function dibujarEscena(ctx, escena, partida, t, ancho) {
   ctx.save();
   ctx.translate(-Math.round(objetivo),0);
   ctx.drawImage(escena.capa,0,0);
-  peligrosYPuente(ctx,partida,t);
-  dibujarElevador(ctx,partida);
+  peligros(ctx,nivel,t);
   dibujarRayo(ctx,partida,t);
+  dibujarPesos(ctx,partida);
+  const ultimo = recorrido.camino[recorrido.camino.length-1];
   const cerca = palancaCercana(partida);
-  for (const [pieza,posicion] of Object.entries(partida.nivel.posiciones)) {
-    const [x,y] = centro(posicion);
-    if (pieza in partida.orientaciones) espejo(ctx,x,y,pieza,escena.angulos[pieza]);
-    else if (pieza in palancas) palancaDibujada(ctx,x,y,pieza,partida.orientaciones[palancas[pieza]],cerca===pieza);
-    else if (sensores.has(pieza)) receptor(ctx,x,y,pieza,partida.circuito.sensor===pieza,t);
-    else if (pieza === 'E') emisor(ctx,x,y,partida.nivel.direccionInicial,t);
-    else if (pieza === 'G') puerta(ctx,x,y,partida.circuito.sensor==='R',t);
-  }
-  partida.nivel.fragmentos.forEach((posicion,indice) => {
-    if (partida.fragmentos.has(indice)) return;
-    const [x,cy] = centro(posicion);
-    const y = cy+Math.sin(t*2.8+indice*2)*1.5;
-    halo(ctx,x,y,12,'rgba(101,255,222,0.35)');
-    cristal(ctx,x,y,7);
-    estrella(ctx,x+5,y-6,2+Math.sin(t*4+indice),'#f0ffcc');
-  });
+  // Recorremos el mapa y dibujamos cada pieza según su letra.
+  nivel.mapa.forEach((fila, y) => [...fila].forEach((pieza, x) => {
+    const [cx, cy] = centro({x, y});
+    const id = x + ',' + y;
+    if (pieza === '/' || pieza === '\\') espejo(ctx,cx,cy,anguloEspejo(pieza));
+    else if (pieza in partida.orientaciones) espejo(ctx,cx,cy,escena.angulos[pieza],pieza);
+    else if (pieza in nivel.palancas) {
+      const objetivo = nivel.palancas[pieza];
+      palancaDibujada(ctx,cx,cy,pieza,esmaltes[objetivo],partida.orientaciones[objetivo],cerca===pieza);
+    }
+    else if (pieza === 'o') {
+      const repetido = recorrido.final === 'repite' && ultimo.x === x && ultimo.y === y;
+      receptorDePaso(ctx,cx,cy,repetido ? 'repetido' : recorrido.pasos.includes(id) ? 'encendido' : 'apagado',t);
+    }
+    else if (pieza === 'R') receptor(ctx,cx,cy,recorrido.final === 'receptor',t);
+    else if (pieza === 'E') emisor(ctx,cx,cy,nivel.direccion,t);
+    else if (pieza === 'G') puerta(ctx,cx,cy,partida.abiertas.portal,t);
+  }));
   dibujarJugador(ctx,partida.jugador);
+  // Cartelito "E" encima de la palanca cercana: avisa que se puede girar.
   if (cerca && !partida.ganada) {
-    const [x,y] = centro(partida.nivel.posiciones[cerca]);
+    const [x,y] = centro(nivel.posiciones[cerca]);
     caja(ctx,x-6,y-25,13,12,'#223538');
     caja(ctx,x-5,y-24,11,10,'#f1d397');
     ctx.fillStyle='#303633';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.textBaseline='middle';

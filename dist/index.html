@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101b20">
-  <meta name="description" content="Una aventura de plataformas, espejos y luz en tres salas.">
+  <meta name="description" content="Plataformas, espejos y luz: tres modos de grafos.">
   <title>Circuito de Luz</title>
   <link rel="icon" href="arte/portal.webp" type="image/webp">
   <link rel="preload" as="image" href="arte/acueducto.webp">
   <link rel="stylesheet" href="estilos.css">
+  <script defer src="rayo.js"></script>
+  <script defer src="reglas.js"></script>
   <script defer src="niveles.js"></script>
-  <script defer src="modelo.js"></script>
+  <script defer src="partida.js"></script>
+  <script defer src="fisica.js"></script>
   <script defer src="escena.js"></script>
   <script defer src="juego.js"></script>
 </head>
@@ -22,8 +25,8 @@
         <h1>Circuito <em>de Luz</em></h1>
       </div>
       <nav class="acciones" aria-label="Opciones del juego">
-        <button id="salas" class="boton-salas" type="button" title="Elegir sala">
-          <canvas data-icono="mapa" aria-hidden="true"></canvas><span>Salas</span>
+        <button id="salas" class="boton-salas" type="button" title="Elegir modo">
+          <canvas data-icono="mapa" aria-hidden="true"></canvas><span>Modos</span>
         </button>
         <button id="sonido" class="icono" type="button" aria-label="Silenciar efectos" aria-pressed="true" title="Silenciar efectos">
           <canvas data-icono="sonido" aria-hidden="true"></canvas>
@@ -36,21 +39,22 @@
 
     <div class="marco">
       <div class="pantalla">
-        <canvas id="tablero" width="1280" height="704" tabindex="0" aria-label="Sala de plataformas y espejos" aria-describedby="objetivo controles"></canvas>
+        <canvas id="tablero" width="1280" height="768" tabindex="0" aria-label="Nivel de plataformas y espejos" aria-describedby="objetivo controles"></canvas>
         <div class="hud">
           <div class="capitulo">
-            <span id="numero-sala">Sala 01 / 03</span>
-            <h2 id="nombre-sala">El acueducto</h2>
+            <span id="numero-sala">Modo 1 · Láseres</span>
+            <h2 id="nombre-sala">Primer reflejo</h2>
           </div>
           <div class="marcador">
-            <span title="Fragmentos de luz" aria-label="Fragmentos recogidos"><canvas data-icono="cristal" aria-hidden="true"></canvas><b id="contador">0/3</b></span>
+            <span id="energia" class="energia" title="Energía que le queda a la luz" hidden>⚡ <b id="energia-texto"></b><i class="barra"><i id="energia-relleno"></i></i></span>
+            <span title="Tu ruta contra la mejor ruta"><canvas data-icono="cristal" aria-hidden="true"></canvas><b id="contador"></b></span>
             <span title="Tiempo de juego" aria-label="Tiempo de juego"><canvas data-icono="reloj" aria-hidden="true"></canvas><b id="tiempo">00:00</b></span>
           </div>
         </div>
         <i class="esquina sup-izq"></i><i class="esquina sup-der"></i><i class="esquina inf-izq"></i><i class="esquina inf-der"></i>
       </div>
       <footer class="pie">
-        <p id="objetivo" role="status"><span class="rombo" aria-hidden="true"></span><span id="pista">Busca la palanca junto al elevador.</span></p>
+        <p id="objetivo" role="status"><span class="rombo" aria-hidden="true"></span><span id="pista">Lleva la luz al receptor.</span></p>
         <div id="controles" class="teclado" aria-label="Controles de teclado">
           <span><kbd>←</kbd><kbd>→</kbd> Mover</span>
           <span><kbd>Espacio</kbd> Saltar</span>
@@ -79,23 +83,23 @@
       </div>
       <section id="vista-pausa" class="lista-menu">
         <button type="button" class="principal" id="continuar">Continuar</button>
-        <button type="button" id="reiniciar">Reiniciar sala</button>
-        <button type="button" id="volver-control">Volver al punto de control</button>
-        <button type="button" id="elegir">Elegir sala</button>
-        <p class="ayuda">Muévete con ← → o A/D. Mantén Espacio, ↑ o W para saltar más alto. Pulsa E junto a una palanca.</p>
+        <button type="button" id="reiniciar">Reiniciar nivel</button>
+        <button type="button" id="elegir">Elegir modo</button>
+        <p class="ayuda">Muévete con ← → o A/D. Mantén Espacio, ↑ o W para saltar más alto. Pulsa E junto a una palanca para girar su espejo.</p>
       </section>
       <section id="vista-salas" hidden>
         <div id="lista-salas" class="cartas"></div>
       </section>
       <section id="vista-victoria" hidden>
         <div class="botin" aria-hidden="true"><canvas data-icono="sol"></canvas></div>
+        <p class="ayuda" id="fin-nota"></p>
         <div class="resultado">
-          <div><span>Fragmentos</span><strong id="fin-fragmentos"></strong></div>
-          <div><span>Tiempo</span><strong id="fin-tiempo"></strong></div>
-          <div><span>Caídas</span><strong id="fin-caidas"></strong></div>
+          <div><span>Cristales</span><strong id="fin-cristales"></strong></div>
+          <div><span id="fin-etiqueta">Tu ruta</span><strong id="fin-ruta"></strong></div>
+          <div><span>Mejor ruta</span><strong id="fin-mejor"></strong></div>
         </div>
         <div class="lista-menu">
-          <button type="button" id="siguiente" class="principal">Siguiente sala</button>
+          <button type="button" id="siguiente" class="principal">Siguiente nivel</button>
           <button type="button" id="repetir">Volver a jugar</button>
         </div>
       </section>

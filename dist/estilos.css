@@ -35,7 +35,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 button:focus-visible, #tablero:focus-visible { outline: 2px solid #ffe19e; outline-offset: 3px; }
 button { color: var(--texto); }
 button:hover { color: #ffedc5; }
-.juego { width: min(100%, 1540px, max(680px, calc((100svh - 148px) * 1.818))); }
+.juego { width: min(100%, 1540px, max(680px, calc((100svh - 148px) * 1.667))); }
 .barra { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 0 2px 15px; }
 .marca, .acciones, .marcador, .marcador span, .teclado, .teclado span, .movimiento { display: flex; align-items: center; }
 .marca { gap: 11px; }
@@ -62,7 +62,7 @@ h1 em { font-weight: 500; color: #f2d39b; }
   box-shadow: 0 24px 60px #04090c65, 0 0 0 4px #0c191db0, inset 0 0 0 1px #151f24;
 }
 .pantalla { position: relative; isolation: isolate; padding: 0; background: #26414b; }
-#tablero { display: block; width: 100%; height: auto; aspect-ratio: 20/11; touch-action: none; }
+#tablero { display: block; width: 100%; height: auto; aspect-ratio: 20/12; touch-action: none; }
 #tablero:focus { outline-offset: -3px; }
 .hud {
   position: absolute; inset: 0 0 auto; min-height: 16%;
@@ -106,19 +106,11 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
 .cabecera-menu h2 { font: 600 2rem/1.08 var(--serif); letter-spacing: -.035em; margin-top: 5px; }
 .cerrar { flex-shrink: 0; font: 1.5rem/1 var(--sans); }
 .lista-menu { display: grid; gap: 8px; }
-.lista-menu button, .carta { min-height: 44px; border: 1px solid #5a6c63; background: #213538; border-radius: 4px; color: #e8ebd8; font-weight: 650; }
-.lista-menu button:hover, .carta:hover { background-color: #30453f; border-color: #c7b887; }
+.lista-menu button { min-height: 44px; border: 1px solid #5a6c63; background: #213538; border-radius: 4px; color: #e8ebd8; font-weight: 650; }
+.lista-menu button:hover { background-color: #30453f; border-color: #c7b887; }
 .lista-menu .principal { background: linear-gradient(#f3d596, #dbb571); border-color: #ffdfa1; color: #302f25; }
 .lista-menu .principal:hover { background: #f5dba2; }
 .ayuda { color: var(--texto); font-size: .9rem; line-height: 1.5; margin-top: 6px; }
-.cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
-.carta { text-align: left; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.carta[aria-current="true"] { border-color: #e9c483; }
-.carta img { width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; border-bottom: 1px solid #667367; }
-.datos-carta { padding: 11px 12px 13px; display: grid; gap: 5px; }
-.datos-carta strong { font: 600 1.18rem/1.2 var(--serif); }
-.datos-carta small { font: 500 .85rem/1.4 var(--sans); color: var(--texto); }
-.datos-carta .detalle { font-size: .68rem; }
 .botin { display: grid; place-items: center; margin: -3px auto 10px; }
 .botin canvas { width: 64px; height: 64px; image-rendering: pixelated; }
 .resultado { margin: 11px 0 19px; padding: 11px 0; border-block: 1px solid #546157; display: flex; justify-content: space-around; gap: 10px; text-align: center; }
@@ -132,7 +124,7 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
   .mandos button { min-width: 45px; min-height: 46px; padding: 0 12px; touch-action: none; user-select: none; color: var(--marfil); font-weight: 650; }
   #accion { border-color: #ad966c; color: #f5dca6; }
   .mandos button:active { background: #45605a; }
-  .juego { width: min(100%, max(460px, calc((100svh - 174px) * 1.818))); }
+  .juego { width: min(100%, max(460px, calc((100svh - 174px) * 1.667))); }
 }
 @media (max-width: 600px) and (orientation: portrait) {
   body { padding-inline: max(8px, env(safe-area-inset-left)); }
@@ -149,21 +141,17 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
   .capitulo { gap: 3px; }
   .capitulo h2 { font-size: 1.22rem; }
   .capitulo > span { font-size: .66rem; }
-  #tablero { aspect-ratio: 14/11; }
+  #tablero { aspect-ratio: 14/12; }
   .marcador { min-height: 28px; gap: 5px; padding: 3px 6px; }
   .marcador canvas { width: 15px; height: 15px; }
   .marcador b { font-size: .74rem; }
   .marcador span + span { padding-left: 5px; }
   .pie { min-height: 45px; padding: 8px 12px; }
   #objetivo { font-size: .88rem; }
-  .cartas { grid-template-columns: 1fr; }
-  .carta { flex-direction: row; align-items: stretch; }
-  .carta img { width: 31%; min-width: 75px; aspect-ratio: auto; border: 0; }
-  .datos-carta { padding: 8px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   body { padding: 5px 10px; }
-  .juego { width: min(100%, calc((100svh - 13px) * 1.818)); }
+  .juego { width: min(100%, calc((100svh - 13px) * 1.667)); }
   .barra { position: absolute; z-index: 2; right: 7px; bottom: 7px; margin: 0; pointer-events: none; }
   .acciones { pointer-events: auto; }
   .barra .marca, .barra #salas, .barra #sonido, .pie { display: none; }
@@ -172,4 +160,36 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
   .mandos button { pointer-events: auto; min-height: 36px; min-width: 36px; background: #162d30d9; }
   .hud { padding: 8px 14px 12px; }
   .capitulo h2 { font-size: 1.1rem; }
+}
+
+/* Selector de modos: una carta por nivel. */
+.carta { min-height: 44px; border: 1px solid #5a6c63; background: #213538; border-radius: 4px; color: #e8ebd8; font-weight: 650; }
+.carta:hover { background-color: #30453f; border-color: #c7b887; }
+.cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.carta { text-align: left; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.carta[aria-current="true"] { border-color: #e9c483; }
+.carta img { width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; border-bottom: 1px solid #667367; }
+.datos-carta { padding: 11px 12px 13px; display: grid; gap: 5px; }
+.datos-carta strong { font: 600 1.18rem/1.2 var(--serif); }
+.datos-carta small { font: 500 .85rem/1.4 var(--sans); color: var(--texto); }
+.datos-carta .detalle { font-size: .68rem; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .cartas { grid-template-columns: 1fr; }
+  .carta { flex-direction: row; align-items: stretch; }
+  .carta img { width: 31%; min-width: 75px; aspect-ratio: auto; border: 0; }
+  .datos-carta { padding: 8px; }
+}
+/* Contador de energía del modo Dijkstra: grande y con barra para que se note. */
+.marcador [hidden] { display: none; }
+.energia { color: #8ff3e4; font-size: 1.05rem; }
+.energia b { font-size: 1.1rem; color: #c9fff6; }
+.energia .barra { display: block; width: 70px; height: 8px; border: 1px solid #78edde; border-radius: 2px; background: #10262a; overflow: hidden; }
+.energia .barra i { display: block; height: 100%; background: linear-gradient(90deg, #3fc4b4, #9ff8ec); transition: width .25s; }
+.energia.agotada, .energia.agotada b { color: #ff8f7a; }
+.energia.agotada .barra { border-color: #ff8f7a; }
+.energia.agotada .barra i { background: #ff8f7a; }
+#fin-cristales { font-size: 1.5rem; line-height: 1; color: #78edde; letter-spacing: .12em; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .marcador span + span, .capitulo > span { display: none; }
+  .marcador { white-space: nowrap; }
 }

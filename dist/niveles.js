@@ -219,6 +219,76 @@ const datosNiveles = [
     ],
     espejos: { 1: '/', 2: '\\' }, palancas: { a: 8, b: 12 }, peligros: { 15: '~', 16: '~' },
   },
+  // Nivel 2: un atajo lleva la luz al receptor final sin pasar por todos; hay que desviarla.
+  {
+    nombre: 'El desvío', modo: 'hamilton', fondo: '12-claustro',
+    cielo: [
+      '....................',
+      '......3.........\\...',
+      '....................',
+      '....................',
+      '.E.o..1.........R...',
+      '....................',
+      '......o.........o...',
+      '....................',
+      '......2....o..../...',
+    ],
+    espejos: { 1: '/', 2: '/', 3: '/' }, palancas: { a: 4, b: 7, c: 12 }, peligros: {},
+  },
+  // Nivel 3: la luz da dos vueltas, una en cada espejo. Dos espejos no sirven para nada.
+  {
+    nombre: 'Doble vuelta', modo: 'hamilton', fondo: '13-invernadero',
+    cielo: [
+      '............/....\\..',
+      '..../.......2.o.\\...',
+      '................o...',
+      '..........3.........',
+      '............\\.o./R..',
+      '.E..1.o.\\...........',
+      '....................',
+      '........o.4.........',
+      '....\\.o./...........',
+    ],
+    espejos: { 1: '/', 2: '/', 3: '/', 4: '\\' }, palancas: { a: 3, b: 13, c: 10, d: 7 }, peligros: {},
+  },
+  // Nivel 4: los cuatro espejos hay que girarlos; cada uno mal puesto corta el camino.
+  // Agua de tres casillas y dos palancas en plataformas escalonadas.
+  {
+    nombre: 'El atajo', modo: 'hamilton', fondo: '14-archivo',
+    cielo: [
+      '............/....4..',
+      '....3.......2.o.\\...',
+      '................oo..',
+      '....................',
+      '............\\.o./R..',
+      '.E..1.o.\\...........',
+      '...............##...',
+      '........o....####...',
+      '....\\.o./...........',
+    ],
+    espejos: { 1: '/', 2: '/', 3: '\\', 4: '/' },
+    bloques: [12],
+    palancas: { a: 5, b: [16, 6], c: 3, d: [13, 7] }, peligros: { 8: '~', 9: '~', 10: '~' },
+  },
+  // Nivel 5: la luz se cruza consigo misma dos veces. Solo 1 de las 16 posiciones funciona.
+  // Hay agua ancha, espinas y dos palancas en lo alto.
+  {
+    nombre: 'El circuito final', modo: 'hamilton', fondo: '15-santuario',
+    cielo: [
+      '....................',
+      '.E.o..1.............',
+      '.../.....o..\\...R...',
+      '......o.............',
+      '....................',
+      '...o........o...o...',
+      '...............#....',
+      '......2..o..3###....',
+      '...\\............4...',
+    ],
+    espejos: { 1: '/', 2: '/', 3: '\\', 4: '\\' },
+    bloques: [12],
+    palancas: { a: [15, 6], b: 2, c: [13, 7], d: 17 }, peligros: { 3: '~', 4: '~', 5: '~', 9: '^', 10: '^' },
+  },
 ];
 
 // Convertimos los datos escritos a mano en niveles listos para jugar.

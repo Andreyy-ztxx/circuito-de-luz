@@ -242,6 +242,11 @@ function soltar(clave,tipo){
 }
 // Teclado: Esc abre la pausa, E acciona, y las demás teclas mueven al zorro.
 document.addEventListener('keydown',e=>{
+  // En la pantalla de inicio solo cuentan Enter y Espacio, que equivalen a JUGAR.
+  if(!inicio.hidden){
+    if(e.code==='Enter' || e.code==='Space'){e.preventDefault();empezar();}
+    return;
+  }
   if(menu.open || e.ctrlKey || e.altKey || e.metaKey) return;
   if(e.code==='Escape'){e.preventDefault();mostrarPanel('pausa');return;}
   if(e.code==='Space' && e.target.closest?.('button')) return;
@@ -348,6 +353,22 @@ function cuadro(ahora){
   mantenerTexto('pista',pistaActual());
   requestAnimationFrame(cuadro);
 }
-// Arrancamos en el primer modo y empezamos el ciclo.
+// ---------- Pantalla de inicio ----------
+// El nivel 1 se carga detrás; JUGAR quita la pantalla de inicio y deja jugar.
+// (Más adelante JUGAR llevará al mapa de niveles.)
+const inicio = porId('inicio');
+function empezar() {
+  if (inicio.hidden) return;
+  habilitarAudio();
+  sonar('victoria');
+  inicio.hidden = true;
+  document.body.classList.remove('en-inicio');
+  limpiarEntrada();
+  tablero.focus({preventScroll: true});
+}
+porId('jugar').onclick = empezar;
+
+// Cargamos el primer nivel, empezamos el ciclo y dejamos el foco en JUGAR.
 cargarSala(niveles[0]);
 requestAnimationFrame(cuadro);
+porId('jugar').focus({preventScroll: true});

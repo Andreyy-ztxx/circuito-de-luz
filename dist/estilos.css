@@ -205,3 +205,58 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
   .mandos button { min-height: 56px; min-width: 60px; font-size: 1.05rem; }
   .barra-energia { width: 48px; }
 }
+
+/* ---------- Pantalla de inicio ---------- */
+body.en-inicio { overflow: hidden; }
+.inicio {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: url("arte/acueducto.webp") center / cover no-repeat, #0c171c;
+}
+/* Velo oscuro para que el título se lea sobre el fondo. */
+.inicio::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, #0b172980 0, #0b1729cc 62%, #071015f2 100%);
+}
+.inicio-contenido { position: relative; display: grid; justify-items: center; gap: 12px; text-align: center; margin-bottom: 12vh; }
+.inicio-sol { width: clamp(64px, 9vw, 96px); height: auto; image-rendering: pixelated; animation: girar 24s linear infinite; }
+.inicio h1 { font: 600 clamp(3rem, 10vw, 6.6rem)/.95 var(--serif); letter-spacing: -.045em; color: #fff6df; text-shadow: 0 4px 24px #0b1729; }
+.inicio h1 em { color: #f2d39b; font-weight: 500; }
+.lema { font-size: clamp(1rem, 2.2vw, 1.25rem); color: #e6e2cf; max-width: 42ch; text-wrap: balance; }
+.jugar {
+  margin-top: 14px; min-height: 58px; padding: 0 clamp(40px, 7vw, 64px);
+  font: 700 clamp(1.2rem, 2.6vw, 1.5rem)/1 var(--sans); letter-spacing: .14em; color: #302f25;
+  background: linear-gradient(#f7dca2, #dbb571); border: 1px solid #ffe7b0; border-radius: 6px;
+  box-shadow: 0 0 0 4px #0c191d99, 0 0 28px #ffcf6280, 0 4px 0 #8c6a35;
+  animation: latido 2.2s ease-in-out infinite;
+}
+.jugar:hover { color: #302f25; background: #f9e2b0; }
+.jugar:active { transform: translateY(2px); box-shadow: 0 0 0 4px #0c191d99, 0 0 22px #ffcf6280, 0 2px 0 #8c6a35; }
+.jugar:focus-visible { outline: 3px solid #fff1c9; outline-offset: 5px; }
+.modos-inicio { font: 600 .8rem/1.4 var(--mono); letter-spacing: .08em; color: #c7d1c8; margin-top: 4px; text-wrap: balance; }
+/* Abajo: el zorro, el rayo y el portal, como en el juego. */
+.inicio-escena {
+  position: absolute; left: 0; right: 0; bottom: max(5vh, env(safe-area-inset-bottom));
+  display: flex; align-items: flex-end; gap: 10px; padding: 0 clamp(16px, 9vw, 140px);
+}
+.zorro-inicio {
+  flex: none; width: clamp(56px, 7vw, 84px); aspect-ratio: 1;
+  background: url("arte/zorro.webp") 0 0 / 400% 100% no-repeat; image-rendering: pixelated;
+}
+.rayo-inicio {
+  flex: 1; height: 4px; margin-bottom: clamp(36px, 4.8vw, 56px); border-radius: 2px;
+  background: linear-gradient(90deg, #ffcf6200, #ffcf62 12%, #fff6ca 50%, #ffcf62 88%, #76ffda);
+  box-shadow: 0 0 12px #ffb02d, 0 0 26px #ffad2d99;
+  background-size: 200% 100%; animation: fluir 2.4s linear infinite;
+}
+.portal-inicio { flex: none; width: clamp(64px, 8vw, 96px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 0 18px #76ffda88); }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes latido { 50% { box-shadow: 0 0 0 4px #0c191d99, 0 0 44px #ffcf62c0, 0 4px 0 #8c6a35; } }
+@keyframes fluir { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .inicio-sol, .jugar, .rayo-inicio { animation: none; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .inicio-contenido { margin-bottom: 0; gap: 6px; }
+  .inicio-sol { width: 48px; }
+  .inicio h1 { font-size: clamp(2.4rem, 8vw, 3.6rem); }
+  .inicio-escena { display: none; }
+}

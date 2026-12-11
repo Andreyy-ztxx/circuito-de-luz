@@ -160,9 +160,15 @@
 }
 .nodo.izquierda .nombre-nodo { left: 0; }
 .nodo.derecha .nombre-nodo { right: 0; }
-.nodo:is(:hover, :focus-visible) { z-index: 2; outline: none; }
-.nodo:is(:hover, :focus-visible) .gema { transform: scale(1.1); filter: brightness(1.2); }
-.nodo:is(:hover, :focus-visible) .nombre-nodo { display: block; }
+.nodo:focus-visible { z-index: 2; outline: none; }
+.nodo:focus-visible .gema { transform: scale(1.1); filter: brightness(1.2); }
+.nodo:focus-visible .nombre-nodo { display: block; }
+/* En pantallas táctiles el :hover se queda pegado después de tocar, así que solo se usa con ratón. */
+@media (hover: hover) {
+  .nodo:hover { z-index: 2; }
+  .nodo:hover .gema { transform: scale(1.1); filter: brightness(1.2); }
+  .nodo:hover .nombre-nodo { display: block; }
+}
 
 @media (max-aspect-ratio: 6/5) {
   .pergamino {
@@ -186,4 +192,9 @@
   .premio { top: 74%; }
   #origen { width: 8.5svh; }
   .nodo.meta::before { inset: -6%; }
+}
+/* Celulares bajos (por ejemplo con la barra del navegador): el título no debe tocar los botones. */
+@media (max-aspect-ratio: 6/5) and (max-height: 640px) {
+  #titulo-mapa { font-size: min(6.2vw, 4.2svh); bottom: 83.5%; }
+  #rutas { inset: 18% 0 4%; }
 }

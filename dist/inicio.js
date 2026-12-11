@@ -159,6 +159,10 @@ function entrarEnNivel(sala) {
 
 porId('jugar').onclick = mostrarMapa;
 porId('salas').onclick = porId('elegir').onclick = porId('fin-mapa').onclick = mostrarMapa;
+// Esc en el mapa regresa a la pantalla de inicio, igual que el botón ‹ Inicio.
+document.addEventListener('keydown', e => {
+  if (e.code === 'Escape' && !mapa.hidden) porId('volver-inicio').click();
+});
 porId('volver-inicio').onclick = () => {
   mapa.hidden = true;
   porId('inicio').hidden = false;

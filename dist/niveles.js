@@ -79,7 +79,7 @@ const datosNiveles = [
       '..........#.........',
     ],
     espejos: { 1: '\\', 2: '\\', 3: '\\', 4: '/' },
-    palancas: { a: 3, b: 5, c: 15, d: 7 }, peligros: { 11: '~', 12: '~' },
+    palancas: { a: 3, b: 5, c: 16, d: 7 }, peligros: { 13: '~', 14: '~' },
   },
   // Nivel 4: columnas de piedra cortan la luz. Dos palancas están encima de las columnas:
   // hay que subir por los escalones.
@@ -97,7 +97,7 @@ const datosNiveles = [
       '......##....##......',
     ],
     espejos: { 1: '\\', 2: '\\', 3: '\\', 4: '\\' }, bloques: [5, 6, 7, 8, 11, 12, 13, 14],
-    palancas: { a: 3, b: [7, 7], c: 10, d: [13, 7] }, peligros: { 15: '^', 16: '^' },
+    palancas: { a: 3, b: [7, 7], c: 10, d: [13, 7] }, peligros: {},
   },
   // Nivel 5: la luz serpentea por el templo; hacen falta 4 giros y dos palancas están en lo alto.
   {
@@ -114,7 +114,7 @@ const datosNiveles = [
       '......\\......../....',
     ],
     espejos: { 1: '\\', 2: '\\', 3: '/', 4: '/', 5: '\\' }, bloques: [5],
-    palancas: { a: 2, b: [12, 6], c: [7, 7], d: 16, e: 4 }, peligros: { 9: '~', 10: '~', 14: '^' },
+    palancas: { a: 2, b: [12, 6], c: [7, 7], d: 17, e: 4 }, peligros: { 14: '~', 15: '~' },
   },
 
   // ---------------- MODO 2 · ENERGÍA (DIJKSTRA) ----------------
@@ -180,8 +180,8 @@ const datosNiveles = [
       '......#######.\\..\\..',
       '....3............/..',
     ],
-    espejos: { 1: '\\', 2: '\\', 3: '/', 4: '/' }, bloques: [8],
-    palancas: { a: 3, b: 5, c: 12, d: 16 }, peligros: { 6: '~', 7: '~', 9: '~', 10: '~', 14: '^' },
+    espejos: { 1: '\\', 2: '\\', 3: '/', 4: '/' },
+    palancas: { a: 2, b: 5, c: 9, d: 13 }, peligros: { 4: '~', 15: '~', 16: '~' },
   },
   // Nivel 5: tres puentes y seis espejos. La ruta barata pide girar dos espejos; hay otra
   // que llega con la energía justa (33 de 33).
@@ -198,9 +198,9 @@ const datosNiveles = [
       '......#######.......',
       '..\\..........6/.##..',
     ],
-    espejos: { 1: '/', 2: '/', 3: '/', 4: '/', 5: '/', 6: '\\' }, bloques: [7],
-    palancas: { a: 3, b: [7, 9], c: 11, d: 14, e: [16, 8], f: 4 },
-    peligros: { 5: '~', 6: '~', 8: '~', 9: '~', 12: '^' },
+    espejos: { 1: '/', 2: '/', 3: '/', 4: '/', 5: '/', 6: '\\' },
+    palancas: { a: 2, b: 6, c: 9, d: 11, e: [17, 8], f: 3 },
+    peligros: { 4: '~', 15: '~' },
   },
 
   // ---------------- MODO 3 · CIRCUITOS (HAMILTON) ----------------

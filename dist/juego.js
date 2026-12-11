@@ -128,21 +128,32 @@ function cargarSala(sala) {
   nivel = sala; partida = iniciarPartida(nivel); escena = crearEscena(nivel);
   tiempoVisual = 0; duracionAviso = 0;
   document.body.dataset.sala = nivel.tema;
-  porId('numero-sala').textContent = 'Modo ' + nivel.numero + ' · ' + nivel.nombreModo;
+  porId('numero-sala').textContent = etiquetaNivel(nivel);
   porId('nombre-sala').textContent = nivel.nombre;
   tablero.setAttribute('aria-label', nivel.nombre + ' · plataformas y espejos');
   if (menu.open) menu.close();
   tablero.focus({preventScroll: true});
 }
 
-// ---------- Selector de modos: una carta por cada nivel ----------
-// Cada carta muestra el fondo del modo, su nombre y el tema del curso; al tocarla se carga el nivel.
+// Texto corto que ubica un nivel: "Modo 1 · Láseres · Nivel 2".
+function etiquetaNivel(sala) {
+  return 'Modo ' + sala.numeroModo + ' · ' + sala.nombreModo + ' · Nivel ' + sala.numeroEnModo;
+}
+
+// ---------- Selector de niveles: una carta por cada nivel, agrupadas por modo ----------
+// Cada carta muestra el fondo del nivel, su nombre y el tema del curso; al tocarla se carga el nivel.
 niveles.forEach(sala => {
+  // Antes del primer nivel de cada modo ponemos un título con el nombre del modo.
+  if (sala.numeroEnModo === 1) {
+    const titulo = document.createElement('h3'); titulo.className = 'titulo-modo';
+    titulo.textContent = 'Modo ' + sala.numeroModo + ' · ' + sala.nombreModo + ' — ' + sala.descripcion;
+    porId('lista-salas').append(titulo);
+  }
   const boton = document.createElement('button');
   boton.type = 'button'; boton.className = 'carta';
   const fondo = document.createElement('img'); fondo.src = sala.fondo; fondo.alt = '';
   const datos = document.createElement('span'); datos.className = 'datos-carta';
-  const numero = document.createElement('span'); numero.className = 'detalle'; numero.textContent = 'Modo ' + sala.numero + ' · ' + sala.nombreModo;
+  const numero = document.createElement('span'); numero.className = 'detalle'; numero.textContent = 'Nivel ' + sala.numeroEnModo;
   const nombre = document.createElement('strong'); nombre.textContent = sala.nombre;
   const descripcion = document.createElement('small'); descripcion.textContent = sala.descripcion;
   datos.append(numero, nombre, descripcion); boton.append(fondo, datos);
@@ -156,7 +167,7 @@ function mostrarPanel(vista) {
   for (const nombre of ['pausa','salas','victoria']) porId('vista-'+nombre).hidden = vista!==nombre;
   menu.dataset.vista = vista;
   porId('detalle-panel').textContent = vista==='salas' ? 'Circuito de Luz' : nivel.nombreModo + ' · ' + nivel.nombre;
-  porId('titulo-panel').textContent = {pausa:'Pausa', salas:'Elegir modo', victoria:'¡Nivel completado!'}[vista];
+  porId('titulo-panel').textContent = {pausa:'Pausa', salas:'Elegir nivel', victoria:'¡Nivel completado!'}[vista];
   porId('cerrar').hidden = vista==='victoria';
   if (vista==='salas') document.querySelectorAll('.carta').forEach((b,i) => b.setAttribute('aria-current', String(niveles[i]===nivel)));
   if (vista==='victoria') llenarVictoria();
@@ -183,7 +194,9 @@ function llenarVictoria() {
       ? 'La luz encendió cada receptor una sola vez: un camino de Hamilton. El mínimo de giros lo calcula BFS.'
       : 'El mínimo de giros de espejo lo calcula BFS sobre todas las posiciones de los espejos.';
   }
-  porId('siguiente').textContent = niveles[nivel.numero] ? 'Siguiente modo' : 'Elegir modo';
+  const siguiente = niveles[nivel.numero];
+  porId('siguiente').textContent = !siguiente ? 'Elegir nivel'
+    : siguiente.modo === nivel.modo ? 'Siguiente nivel' : 'Siguiente modo';
 }
 // Cierra el menú y vuelve al juego (si ya ganaste, vuelve a la ventana de victoria).
 function cerrarPanel() {

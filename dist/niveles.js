@@ -17,6 +17,9 @@
 //    palancas: { letra: columna } dónde va cada palanca en el suelo.
 //              La palanca "a" gira el espejo 1, la "b" el 2, y así.
 //    peligros: { columna: '~' o '^' } agua o espinas en el suelo.
+//    bloques:  [columnas] (opcional) piedras a ras del suelo, sirven de escalón.
+//    fondo:    (opcional) imagen propia del nivel; si no, usa la de su modo.
+//    Una palanca puede ir en el suelo { a: columna } o en una plataforma { a: [columna, fila] }.
 //    energia:  (solo en modo energía) cuánta energía tiene la luz.
 // ============================================================
 
@@ -44,6 +47,74 @@ const datosNiveles = [
       '....................',
     ],
     espejos: { 1: '/' }, palancas: { a: 10 }, peligros: {},
+  },
+  // Nivel 2: dos rutas al receptor (arriba o abajo). Cualquiera de los dos espejos basta.
+  {
+    nombre: 'Dos caminos', modo: 'laser', fondo: '04-patio-gemelo',
+    cielo: [
+      '....................',
+      '....../......R......',
+      '....................',
+      '....................',
+      '.E....1.............',
+      '....................',
+      '....................',
+      '......\\......2......',
+      '....................',
+    ],
+    espejos: { 1: '\\', 2: '\\' }, palancas: { a: 4, b: 15 }, peligros: { 9: '^', 10: '^' },
+  },
+  // Nivel 3: un muro tapa el receptor. La luz lo rodea por arriba o por el hueco de abajo.
+  {
+    nombre: 'El rodeo', modo: 'laser', fondo: '05-cisterna',
+    cielo: [
+      '....................',
+      '....2..........\\....',
+      '..........#.........',
+      '..........#.........',
+      '.E..1.....#....R....',
+      '..........#.........',
+      '..........#.........',
+      '....4..........3....',
+      '..........#.........',
+    ],
+    espejos: { 1: '\\', 2: '\\', 3: '\\', 4: '/' },
+    palancas: { a: 3, b: 5, c: 15, d: 7 }, peligros: { 11: '~', 12: '~' },
+  },
+  // Nivel 4: columnas de piedra cortan la luz. Dos palancas están encima de las columnas:
+  // hay que subir por los escalones.
+  {
+    nombre: 'Columnas', modo: 'laser', fondo: '06-fundicion',
+    cielo: [
+      '....2.....3.....\\...',
+      '.......#.....#......',
+      '.E..1..#.....#......',
+      '.......#.....#..R...',
+      '....................',
+      '....\\.....4...../...',
+      '....................',
+      '......##....##......',
+      '......##....##......',
+    ],
+    espejos: { 1: '\\', 2: '\\', 3: '\\', 4: '\\' }, bloques: [5, 6, 7, 8, 11, 12, 13, 14],
+    palancas: { a: 3, b: [7, 7], c: 10, d: [13, 7] }, peligros: { 15: '^', 16: '^' },
+  },
+  // Nivel 5: la luz serpentea por el templo; hacen falta 4 giros y dos palancas están en lo alto.
+  {
+    nombre: 'El templo de espejos', modo: 'laser', fondo: '07-faros',
+    cielo: [
+      '.....##########.....',
+      '...2.....3..........',
+      '....................',
+      '....................',
+      '......5..4.....R....',
+      '....................',
+      '.E.1.......##.......',
+      '.......##...........',
+      '......\\......../....',
+    ],
+    espejos: { 1: '\\', 2: '\\', 3: '/', 4: '/', 5: '\\' }, bloques: [5],
+    palancas: { a: 2, b: [12, 6], c: [7, 7], d: 16, e: 4 }, peligros: { 9: '~', 10: '~', 14: '^' },
   },
 
   // ---------------- MODO 2 · ENERGÍA (DIJKSTRA) ----------------
@@ -91,13 +162,19 @@ function prepararNivel(datos, indice) {
   const fila9 = Array(20).fill('.');
   const fila10 = Array(20).fill('#');
   fila9[1] = 'S'; fila9[18] = 'G'; // el zorro empieza a la izquierda y el portal está a la derecha
-  for (const [letra, x] of Object.entries(datos.palancas)) fila9[x] = letra;
+  // Bloques de piedra a ras del suelo: escalones para subir a las columnas.
+  for (const x of datos.bloques ?? []) fila9[x] = '#';
   // El agua va en el piso (se cae dentro); las espinas van encima del piso.
   for (const [x, tipo] of Object.entries(datos.peligros)) {
     if (tipo === '~') fila10[x] = '~'; else fila9[x] = '^';
   }
-  const mapa = ['.'.repeat(20), ...datos.cielo];
-  mapa.push(fila9.join(''), fila10.join(''));
+  const mapa = ['.'.repeat(20), ...datos.cielo, fila9.join(''), fila10.join('')].map(fila => [...fila]);
+  // Una palanca puede ir en el suelo (solo la columna) o encima de una plataforma ([columna, fila]).
+  for (const [letra, lugar] of Object.entries(datos.palancas)) {
+    const [x, y] = Array.isArray(lugar) ? lugar : [lugar, 10];
+    mapa[y][x] = letra;
+  }
+  mapa.forEach((fila, y) => { mapa[y] = fila.join(''); });
 
   // Recorremos el mapa una vez para anotar dónde quedó cada pieza.
   const posiciones = {}, peligros = [], estrellas = [];
@@ -112,10 +189,14 @@ function prepararNivel(datos, indice) {
   for (const letra of Object.keys(datos.palancas)) palancas[letra] = String(letra.charCodeAt(0) - 96);
 
   // Juntamos todo en un solo objeto: este es el "nivel" que usan los demás archivos.
+  // Número del modo (1, 2 o 3) y número del nivel dentro de su modo (1 a 5).
+  const numeroModo = Object.keys(modos).indexOf(datos.modo) + 1;
+  const numeroEnModo = datosNiveles.slice(0, indice).filter(otro => otro.modo === datos.modo).length + 1;
   const nivel = {
-    ...datos, id: 'n' + (indice + 1), numero: indice + 1,
+    ...datos, id: 'n' + (indice + 1), numero: indice + 1, numeroModo, numeroEnModo,
     nombreModo: modo.nombre, descripcion: modo.tema,
-    fondo: 'arte/' + modo.fondo + '.webp', tema: modo.fondo,
+    // Cada nivel puede traer su propio fondo; si no, usa el del modo. Los colores de la piedra son los del modo.
+    fondo: 'arte/' + (datos.fondo ?? modo.fondo) + '.webp', tema: modo.fondo,
     mapa, posiciones, peligros, espejos, palancas,
     orientacionesIniciales: datos.espejos, direccion: 'E',
     totalPaso: estrellas.length, receptoresDePaso: estrellas,

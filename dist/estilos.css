@@ -174,6 +174,8 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
 .cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
 .carta { text-align: left; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .carta[aria-current="true"] { border-color: #e9c483; }
+.titulo-modo { grid-column: 1 / -1; margin: 8px 0 -2px; font: 600 1rem/1.3 var(--serif); color: #e9c483; }
+.titulo-modo:first-child { margin-top: 0; }
 .carta img { width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; border-bottom: 1px solid #667367; }
 .datos-carta { padding: 11px 12px 13px; display: grid; gap: 5px; }
 .datos-carta strong { font: 600 1.18rem/1.2 var(--serif); }

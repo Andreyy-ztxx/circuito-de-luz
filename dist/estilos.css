@@ -113,6 +113,156 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
 .lista-menu button:hover { background-color: #30453f; border-color: #c7b887; }
 .lista-menu .principal { background: linear-gradient(#f3d596, #dbb571); border-color: #ffdfa1; color: #302f25; }
 .lista-menu .principal:hover { background: #f5dba2; }
+
+/* Pantalla de inicio */
+#inicio {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #051449;
+}
+#inicio::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(100%, 66vw);
+  background: url("arte/inicio.webp") center 56% / cover no-repeat;
+}
+#inicio::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+  box-shadow:
+    26vw 15vh #fff7ce, 31vw 9vh #bceaff, 41vw 5vh #fff9,
+    56vw 7vh #fff9, 65vw 16vh #ffe7ac, 77vw 12vh #fff9,
+    18vw 32vh #fff9, 25vw 26vh #bceaff, 69vw 29vh #fff9,
+    73vw 34vh #fff6ba, 85vw 23vh #fff9, 91vw 37vh #bceaff,
+    12vw 42vh #ffeab3, 37vw 48vh #fff9, 65vw 45vh #bceaff;
+  filter: drop-shadow(0 0 3px #c4faff);
+}
+/* En pantallas cuadradas se extiende el cielo para conservar los dos extremos del paisaje. */
+@media (max-aspect-ratio: 50/33) {
+  #inicio::before { mask-image: linear-gradient(transparent, black 18%); }
+}
+.portada {
+  position: absolute;
+  z-index: 1;
+  top: 35%;
+  width: 100%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+  font-size: min(9.8vw, 15svh, 11rem);
+  filter: drop-shadow(0 3px 1px #1d1939) drop-shadow(0 5px 9px #07124566);
+}
+.prisma {
+  width: .53em;
+  aspect-ratio: 1;
+  margin-bottom: .11em;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 .09em #ffc455);
+}
+.prisma::before, .prisma::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+.prisma::before {
+  background: #ffe496;
+  clip-path: polygon(50% 0, 57% 33%, 81% 19%, 67% 43%, 100% 50%, 67% 57%, 81% 81%, 57% 67%, 50% 100%, 43% 67%, 19% 81%, 33% 57%, 0 50%, 33% 43%, 19% 19%, 43% 33%);
+}
+.prisma::after {
+  width: 29%;
+  height: 43%;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: conic-gradient(#50f5ff 25%, #117da6 25% 50%, #1ed2cc 50% 75%, white 75%);
+}
+#titulo-inicio {
+  font-size: 1em;
+  line-height: .96;
+  letter-spacing: .02em;
+  font-variant: small-caps;
+  color: #fff5d2;
+  text-shadow: 0 .025em #cc9040, 0 .055em #49283b, 0 .085em .1em #00133c;
+}
+#titulo-inicio em {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .24em;
+  font-size: .78em;
+  font-variant: normal;
+  letter-spacing: -.025em;
+  color: #ffda7e;
+}
+#titulo-inicio em::before, #titulo-inicio em::after {
+  content: "";
+  width: 1.1em;
+  height: .18em;
+  background: linear-gradient(90deg, #ffc95833, #ffe8a3);
+  clip-path: polygon(0 50%, 78% 41%, 86% 0, 94% 41%, 100% 50%, 94% 59%, 86% 100%, 78% 59%);
+}
+#titulo-inicio em::after { transform: scaleX(-1); }
+#jugar {
+  --forma: polygon(0 18%, 5% 0, 95% 0, 100% 18%, 100% 82%, 95% 100%, 5% 100%, 0 82%);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  margin-top: clamp(20px, 4.7svh, 60px);
+  min-height: 48px;
+  padding: .84em 2.45em;
+  font: 800 clamp(1rem, 2.9vmin, 1.8rem)/1 var(--sans);
+  letter-spacing: .14em;
+  color: #291d37;
+  border: 0;
+  background: linear-gradient(#fff6bc, #b65d16);
+  clip-path: var(--forma);
+}
+#jugar::before {
+  content: "";
+  border-left: .63em solid;
+  border-block: .39em solid transparent;
+}
+#jugar::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px 2px 5px;
+  clip-path: var(--forma);
+  background: linear-gradient(#ffefac, #ffbd4b);
+  box-shadow: inset 0 0 0 2px #ad6620;
+}
+#jugar:hover::after { background: linear-gradient(#fff8c5, #ffda6f); }
+#jugar:focus-visible { background: linear-gradient(white 65%, #d67c25 90%); }
+#jugar:active { transform: translateY(2px); }
+@media (max-aspect-ratio: 1/1) {
+  #inicio::before {
+    height: 100%;
+    background-image: url("arte/inicio-vertical.webp");
+    background-position: center 66%;
+    mask-image: none;
+  }
+  .portada { top: 30%; font-size: min(19vw, 13svh); }
+  #jugar { font-size: clamp(1rem, 4.6vw, 1.5rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #inicio::after { animation: centelleo 3.7s ease-in-out infinite alternate; }
+  @keyframes centelleo { to { opacity: .3; } }
+  .prisma { animation: resplandor 3s ease-in-out infinite; }
+  @keyframes resplandor {
+    50% { filter: drop-shadow(0 0 .16em #fff3a8); transform: scale(1.08); }
+  }
+}
+
 .ayuda { color: var(--texto); font-size: .9rem; line-height: 1.5; margin-top: 6px; }
 .botin { display: grid; place-items: center; margin: -3px auto 10px; }
 .botin canvas { width: 64px; height: 64px; image-rendering: pixelated; }

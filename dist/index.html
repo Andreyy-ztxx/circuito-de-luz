@@ -15,10 +15,18 @@
   <script defer src="partida.js"></script>
   <script defer src="fisica.js"></script>
   <script defer src="escena.js"></script>
-  <script defer src="juego.js"></script>
+  <script defer src="inicio.js"></script>
 </head>
 <body>
-  <main class="juego" aria-label="Circuito de Luz">
+  <section id="inicio" aria-labelledby="titulo-inicio">
+    <div class="portada">
+      <div class="prisma" aria-hidden="true"></div>
+      <h1 id="titulo-inicio">Circuito <em>de Luz</em></h1>
+      <button id="jugar" type="button" autofocus>JUGAR</button>
+    </div>
+  </section>
+
+  <main class="juego" aria-label="Circuito de Luz" hidden>
     <header class="barra">
       <div class="marca">
         <canvas data-icono="sol" width="80" height="80" aria-hidden="true"></canvas>

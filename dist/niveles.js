@@ -133,6 +133,75 @@ const datosNiveles = [
     ],
     espejos: { 1: '/' }, palancas: { a: 4 }, peligros: { 9: '^', 10: '^' },
   },
+  // Nivel 2: tres rutas llegan al receptor; la más corta pide girar el espejo de arriba.
+  {
+    nombre: 'Tres rutas', modo: 'energia', energia: 22, fondo: '08-molino',
+    cielo: [
+      '....................',
+      '....2.........\\.....',
+      '....................',
+      '....................',
+      '.E..1.........R.\\...',
+      '........./....../...',
+      '....\\....3..........',
+      '....................',
+      '.........\\..../.....',
+    ],
+    espejos: { 1: '/', 2: '\\', 3: '/' }, palancas: { a: 3, b: 6, c: 10 }, peligros: { 12: '^', 13: '^' },
+  },
+  // Nivel 3: la luz pasa por encima o por debajo del puente. La ruta que ahorra energía pide más giros.
+  {
+    nombre: 'El puente', modo: 'energia', energia: 24, fondo: '09-mina',
+    cielo: [
+      '....................',
+      '....2........\\......',
+      '.............3.R....',
+      '....................',
+      '......######........',
+      '....................',
+      '.E..1...............',
+      '....................',
+      '....\\......../......',
+    ],
+    espejos: { 1: '\\', 2: '\\', 3: '\\' }, bloques: [9, 10],
+    palancas: { a: 3, b: 5, c: 15 }, peligros: { 7: '~', 8: '~', 11: '~', 12: '~' },
+  },
+  // Nivel 4: tres carriles separados por dos puentes. Hay rutas que llegan, pero gastan más de lo que hay.
+  {
+    nombre: 'Dos puentes', modo: 'energia', energia: 31, fondo: '10-dinamos',
+    cielo: [
+      '....................',
+      '....2.........\\.....',
+      '....................',
+      '......#######.......',
+      '....................',
+      '.E..1.........4.R...',
+      '....................',
+      '......#######.\\..\\..',
+      '....3............/..',
+    ],
+    espejos: { 1: '\\', 2: '\\', 3: '/', 4: '/' }, bloques: [8],
+    palancas: { a: 3, b: 5, c: 12, d: 16 }, peligros: { 6: '~', 7: '~', 9: '~', 10: '~', 14: '^' },
+  },
+  // Nivel 5: tres puentes y seis espejos. La ruta barata pide girar dos espejos; hay otra
+  // que llega con la energía justa (33 de 33).
+  {
+    nombre: 'Tres puentes', modo: 'energia', energia: 33, fondo: '11-presa',
+    cielo: [
+      '../2.....3..........',
+      '.........\\....\\.....',
+      '....................',
+      '......###.###.......',
+      '....................',
+      '.E.1.........54.R...',
+      '....................',
+      '......#######.......',
+      '..\\..........6/.##..',
+    ],
+    espejos: { 1: '/', 2: '/', 3: '/', 4: '/', 5: '/', 6: '\\' }, bloques: [7],
+    palancas: { a: 3, b: [7, 9], c: 11, d: 14, e: [16, 8], f: 4 },
+    peligros: { 5: '~', 6: '~', 8: '~', 9: '~', 12: '^' },
+  },
 
   // ---------------- MODO 3 · CIRCUITOS (HAMILTON) ----------------
   {

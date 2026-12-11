@@ -1,0 +1,189 @@
+#mapa {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b1822 url("arte/inicio.webp") center / cover;
+  overflow: auto;
+}
+.pergamino {
+  position: relative;
+  width: min(97vw, 177svh);
+  height: min(95svh, 62vw);
+  min-height: 320px;
+  color: #502611;
+  background: #deb06c url("arte/mapa-progreso.webp") center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 4px #422315, 0 0 0 6px #c08942, 0 0 0 100vmax #061221ad;
+}
+.cabecera-mapa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 14%;
+  padding: 0 3%;
+}
+#titulo-mapa {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: min(4.4vw, 7.2svh);
+  text-shadow: 0 2px #ffda94;
+  outline: none;
+}
+#volver-inicio, .total-mapa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  padding: .36em .85em;
+  min-height: 40px;
+  border: 2px solid #ffda84;
+  border-radius: .45em;
+  background: linear-gradient(#254345, #11242d);
+  box-shadow: 0 0 0 2px #532f1a, 0 4px 0 #603519, 0 5px 9px #2e181294;
+  color: #fff0c2;
+  font: 700 clamp(14px, 2.3vmin, 22px)/1 var(--sans);
+}
+#volver-inicio { font-size: clamp(24px, 4vmin, 38px); padding: 0 .48em .12em; gap: .2em; }
+#volver-inicio span { font-size: .58em; margin-top: .2em; }
+#volver-inicio:hover { background: #375556; }
+.total-mapa canvas { width: 1.4em; height: 1.4em; }
+
+#rutas {
+  position: absolute;
+  inset: 14% 0 3%;
+  --lado: clamp(42px, min(6.1vw, 9.5svh), 100px);
+}
+#caminos { position: absolute; width: 100%; height: 100%; }
+#origen {
+  position: absolute;
+  left: 50%;
+  top: 95%;
+  width: min(calc(1.18 * var(--lado)), 10.5svh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -68%);
+  background: url("arte/simbolos.webp") 33.333% 0 / 400% 200%;
+  image-rendering: pixelated;
+}
+#origen::before {
+  content: "";
+  position: absolute;
+  inset: -24% 6% 36%;
+  background: url("arte/zorro.webp") 0 0 / 400% 100%;
+  filter: drop-shadow(0 2px 3px #52261866);
+}
+.nodo.laser { --tono: 171; }
+.nodo.energia { --tono: 23; }
+.nodo.hamilton { --tono: 263; }
+.nodo.meta::before {
+  content: "";
+  position: absolute;
+  inset: -24%;
+  background: radial-gradient(circle, #ffe784 49%, #ac631d 54%, #ffde78 63%, #814113 70%);
+  clip-path: polygon(50% 0, 59% 20%, 85% 15%, 80% 41%, 100% 50%, 80% 59%, 85% 85%,
+                    59% 80%, 50% 100%, 41% 80%, 15% 85%, 20% 59%, 0 50%, 20% 41%, 15% 15%, 41% 20%);
+}
+.nodo {
+  position: absolute;
+  width: var(--lado);
+  height: var(--lado);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 3px 0 #4d2616) drop-shadow(0 3px 3px #54230177);
+}
+.gema, .gema::before, .gema::after {
+  clip-path: polygon(50% 0, 89% 15%, 100% 55%, 76% 88%, 50% 100%, 24% 88%, 0 55%, 11% 15%);
+}
+.gema {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#fff4ac, #ebb058 38%, #925422 57%, #ffd978);
+  color: #fffbee;
+  font: 800 calc(var(--lado) * .46)/1 var(--serif);
+  text-shadow: 0 2px 2px #18132d;
+}
+.gema::before, .gema::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+.gema::before {
+  inset: 8%;
+  background: conic-gradient(
+    #fffad7 0 4%, hsl(var(--tono) 90% 77%) 4% 14%, hsl(var(--tono) 82% 52%) 14% 27%,
+    hsl(var(--tono) 74% 32%) 27% 40%, hsl(var(--tono) 81% 51%) 40% 50%,
+    hsl(var(--tono) 80% 30%) 50% 60%, hsl(var(--tono) 68% 40%) 60% 73%,
+    hsl(var(--tono) 96% 68%) 73% 86%, #fffbd1 86% 92%, hsl(var(--tono) 87% 75%) 92%);
+}
+.gema::after {
+  inset: 20%;
+  background: linear-gradient(hsl(var(--tono) 76% 42%), hsl(var(--tono) 90% 23%));
+}
+.premio {
+  position: absolute;
+  top: 84%;
+  border-radius: 1em;
+  padding: .15em .38em;
+  font: 700 max(10px, calc(var(--lado) * .2))/1 var(--mono);
+  color: #9efaf4;
+  background: #142933;
+  border: 1px solid #ffda84;
+}
+.premio:empty { display: none; }
+.nodo[aria-current="true"] .gema { background: #fff8d8; }
+.nodo[aria-current="true"] { filter: drop-shadow(0 3px #592c19) drop-shadow(0 0 10px #fffa88); }
+.nombre-nodo {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  bottom: 108%;
+  padding: .4em .75em;
+  border-radius: 5px;
+  background: #142933;
+  border: 1px solid var(--oro);
+  color: var(--marfil);
+  width: max-content;
+  max-width: min(65vw, 300px);
+  font-weight: 600;
+  font-size: clamp(.8rem, 1.8vmin, 1.1rem);
+}
+.nodo.izquierda .nombre-nodo { left: 0; }
+.nodo.derecha .nombre-nodo { right: 0; }
+.nodo:is(:hover, :focus-visible) { z-index: 2; outline: none; }
+.nodo:is(:hover, :focus-visible) .gema { transform: scale(1.1); filter: brightness(1.2); }
+.nodo:is(:hover, :focus-visible) .nombre-nodo { display: block; }
+
+@media (max-aspect-ratio: 6/5) {
+  .pergamino {
+    width: 96vw;
+    height: 96svh;
+    min-height: 530px;
+    background: none;
+    border-image: url("arte/mapa-progreso.webp") 214 340 263 fill / 23vw 36vw 28vw round;
+  }
+  #rutas { --lado: clamp(44px, min(12vw, 9svh), 86px); inset: 16% 0 4%; }
+  #titulo-mapa { font-size: min(7vw, 5svh); bottom: 86%; }
+  .cabecera-mapa { align-items: start; padding: 3% 4% 0; }
+  .nodo .nombre-nodo { font-size: clamp(12px, 3.3vw, 16px); max-width: 59vw; }
+  .gema { width: min(100%, 12vw); height: min(100%, 12vw); }
+  .nodo.meta::before { inset: -15%; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 6/5) {
+  #rutas { --lado: 44px; }
+  .gema { width: min(10svh, 44px); height: min(10svh, 44px); font-size: min(5svh, 20px); }
+  #volver-inicio, .total-mapa { min-height: 32px; padding-inline: .5em; }
+  .premio { top: 74%; }
+  #origen { width: 8.5svh; }
+  .nodo.meta::before { inset: -6%; }
+}

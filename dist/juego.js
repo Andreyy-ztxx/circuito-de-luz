@@ -4,7 +4,7 @@
 //  JUEGO: une todo y lo pone en la pantalla.
 // ------------------------------------------------------------
 //  Aquí están el teclado y los botones táctiles, los sonidos, los menús
-//  (pausa, elegir modo, victoria), los textos de ayuda y el ciclo que
+//  (pausa, mapa, victoria), los textos de ayuda y el ciclo que
 //  se repite en cada cuadro:
 //    leer teclas → mover al zorro (fisica.js) → dibujar (escena.js).
 //  Este archivo no tiene matemática discreta: solo muestra lo que
@@ -13,6 +13,7 @@
 
 // Atajo para buscar un elemento del HTML por su id.
 const porId = id => document.getElementById(id);
+const juego = document.querySelector('.juego');
 const tablero = porId('tablero');
 const ctx = tablero.getContext('2d');
 const menu = porId('menu');
@@ -20,7 +21,7 @@ const movil = matchMedia('(max-width: 600px) and (orientation: portrait)');
 const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
 const teclas = new Set(); // teclas que están presionadas ahora mismo
 // El nivel que se juega, su partida (lo que cambia) y su escena (lo que se dibuja).
-let nivel, partida, escena;
+let nivel, partida, escena, animacion;
 let tiempoVisual = 0, anterior = null, acumulado = 0;
 let saltar = false, soltarSalto = false;
 let aviso = '', duracionAviso = 0;
@@ -135,51 +136,31 @@ function cargarSala(sala) {
   tablero.focus({preventScroll: true});
 }
 
-// Texto corto que ubica un nivel: "Modo 1 · Láseres · Nivel 2".
+// El HUD y la victoria muestran el mismo número que la gema del mapa.
 function etiquetaNivel(sala) {
-  return 'Modo ' + sala.numeroModo + ' · ' + sala.nombreModo + ' · Nivel ' + sala.numeroEnModo;
+  return 'Nivel ' + nodoPorSala.get(sala).numero + ' · ' + sala.nombreModo;
 }
 
-// ---------- Selector de niveles: una carta por cada nivel, agrupadas por modo ----------
-// Cada carta muestra el fondo del nivel, su nombre y el tema del curso; al tocarla se carga el nivel.
-niveles.forEach(sala => {
-  // Antes del primer nivel de cada modo ponemos un título con el nombre del modo.
-  if (sala.numeroEnModo === 1) {
-    const titulo = document.createElement('h3'); titulo.className = 'titulo-modo';
-    titulo.textContent = 'Modo ' + sala.numeroModo + ' · ' + sala.nombreModo + ' — ' + sala.descripcion;
-    porId('lista-salas').append(titulo);
-  }
-  const boton = document.createElement('button');
-  boton.type = 'button'; boton.className = 'carta';
-  const fondo = document.createElement('img'); fondo.src = sala.fondo; fondo.alt = '';
-  const datos = document.createElement('span'); datos.className = 'datos-carta';
-  const numero = document.createElement('span'); numero.className = 'detalle'; numero.textContent = 'Nivel ' + sala.numeroEnModo;
-  const nombre = document.createElement('strong'); nombre.textContent = sala.nombre;
-  const descripcion = document.createElement('small'); descripcion.textContent = sala.descripcion;
-  datos.append(numero, nombre, descripcion); boton.append(fondo, datos);
-  boton.onclick = () => cargarSala(sala);
-  porId('lista-salas').append(boton);
-});
-
-// Abre el menú en una de sus tres vistas: 'pausa', 'salas' (elegir modo) o 'victoria'.
+// Abre la pausa o el resumen de la victoria.
 function mostrarPanel(vista) {
   limpiarEntrada();
-  for (const nombre of ['pausa','salas','victoria']) porId('vista-'+nombre).hidden = vista!==nombre;
-  menu.dataset.vista = vista;
-  porId('detalle-panel').textContent = vista==='salas' ? 'Circuito de Luz' : nivel.nombreModo + ' · ' + nivel.nombre;
-  porId('titulo-panel').textContent = {pausa:'Pausa', salas:'Elegir nivel', victoria:'¡Nivel completado!'}[vista];
-  porId('cerrar').hidden = vista==='victoria';
-  if (vista==='salas') document.querySelectorAll('.carta').forEach((b,i) => b.setAttribute('aria-current', String(niveles[i]===nivel)));
-  if (vista==='victoria') llenarVictoria();
+  const victoria = vista === 'victoria';
+  porId('vista-pausa').hidden = victoria;
+  porId('vista-victoria').hidden = !victoria;
+  porId('detalle-panel').textContent = etiquetaNivel(nivel) + ' · ' + nivel.nombre;
+  porId('titulo-panel').textContent = victoria ? '¡Nivel completado!' : 'Pausa';
+  porId('cerrar').hidden = victoria;
+  if (victoria) llenarVictoria();
   if (!menu.open) menu.showModal();
-  const foco = vista==='pausa' ? porId('continuar') : vista==='victoria' ? porId('siguiente') : document.querySelector('.carta[aria-current="true"]');
-  foco.focus();
+  if (victoria) (porId('destinos').firstElementChild || porId('fin-mapa')).focus();
+  else porId('continuar').focus();
 }
 
 // Llena la ventana de victoria: tus cristales, tu resultado y el mejor resultado posible.
 // Cristales: 3 si tu ruta iguala la mejor ruta que calculó el algoritmo.
 function llenarVictoria() {
   const cristales = calificar(nivel, partida);
+  guardarCristales(nivel, cristales);
   porId('fin-cristales').textContent = textoCristales(cristales);
   if (nivel.modo === 'energia') {
     porId('fin-etiqueta').textContent = 'Energía gastada';
@@ -194,9 +175,23 @@ function llenarVictoria() {
       ? 'La luz encendió cada receptor una sola vez: un camino de Hamilton. El mínimo de giros lo calcula BFS.'
       : 'El mínimo de giros de espejo lo calcula BFS sobre todas las posiciones de los espejos.';
   }
-  const siguiente = niveles[nivel.numero];
-  porId('siguiente').textContent = !siguiente ? 'Elegir nivel'
-    : siguiente.modo === nivel.modo ? 'Siguiente nivel' : 'Siguiente modo';
+  mostrarDestinos();
+}
+
+function mostrarDestinos() {
+  const siguientes = destinosDe(nivel);
+  const opciones = porId('destinos');
+  opciones.replaceChildren();
+  opciones.hidden = !siguientes.length;
+  porId('fin-mapa').classList.toggle('principal', !siguientes.length);
+  for (const { sala } of siguientes) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'principal';
+    boton.textContent = etiquetaNivel(sala) + ' · ' + sala.nombre;
+    boton.onclick = () => cargarSala(sala);
+    opciones.append(boton);
+  }
 }
 // Cierra el menú y vuelve al juego (si ya ganaste, vuelve a la ventana de victoria).
 function cerrarPanel() {
@@ -206,13 +201,8 @@ function cerrarPanel() {
 // Qué hace cada botón del menú y de la barra de arriba.
 menu.addEventListener('cancel', e => { e.preventDefault(); cerrarPanel(); });
 porId('ajustes').onclick = () => mostrarPanel('pausa');
-porId('salas').onclick = porId('elegir').onclick = () => mostrarPanel('salas');
 porId('cerrar').onclick = porId('continuar').onclick = cerrarPanel;
 porId('reiniciar').onclick = porId('repetir').onclick = () => cargarSala(nivel);
-porId('siguiente').onclick = () => {
-  const siguiente = niveles[nivel.numero];
-  if (siguiente) cargarSala(siguiente); else mostrarPanel('salas');
-};
 
 // ---------- Controles ----------
 
@@ -242,7 +232,7 @@ function soltar(clave,tipo){
 }
 // Teclado: Esc abre la pausa, E acciona, y las demás teclas mueven al zorro.
 document.addEventListener('keydown',e=>{
-  if(menu.open || e.ctrlKey || e.altKey || e.metaKey) return;
+  if(juego.hidden || menu.open || e.ctrlKey || e.altKey || e.metaKey) return;
   if(e.code==='Escape'){e.preventDefault();mostrarPanel('pausa');return;}
   if(e.code==='Space' && e.target.closest?.('button')) return;
   if(e.code==='KeyE' && !e.repeat) accionar();
@@ -265,7 +255,7 @@ porId('accion').onclick=accionar;
 window.addEventListener('blur',limpiarEntrada);
 document.addEventListener('visibilitychange',()=>{
   limpiarEntrada();anterior=null;
-  if(document.hidden && partida.iniciada && !partida.ganada && !menu.open) mostrarPanel('pausa');
+  if(!juego.hidden && document.hidden && partida.iniciada && !partida.ganada && !menu.open) mostrarPanel('pausa');
 });
 // ---------- Textos de la pantalla ----------
 
@@ -346,8 +336,5 @@ function cuadro(ahora){
   mostrarEnergia();
   mantenerTexto('tiempo',reloj(partida.tiempo));
   mantenerTexto('pista',pistaActual());
-  requestAnimationFrame(cuadro);
+  animacion = requestAnimationFrame(cuadro);
 }
-// Arrancamos en el primer modo y empezamos el ciclo.
-cargarSala(niveles[0]);
-requestAnimationFrame(cuadro);

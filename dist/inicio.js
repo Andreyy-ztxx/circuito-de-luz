@@ -1,20 +1,166 @@
 'use strict';
 
-// El juego inicia su primer nivel en cuanto se ejecuta juego.js.
-document.getElementById('jugar').addEventListener('click', function () {
-  this.disabled = true;
-  const script = document.createElement('script');
-  script.src = 'juego.js';
-  script.onload = () => {
-    document.getElementById('inicio').hidden = true;
-    document.querySelector('.juego').hidden = false;
-    document.getElementById('tablero').focus({ preventScroll: true });
-  };
-  script.onerror = () => {
-    script.remove();
-    this.disabled = false;
-    this.textContent = 'REINTENTAR';
-    this.focus();
-  };
-  document.head.append(script);
-});
+const mapa = porId('mapa');
+const rutas = porId('rutas');
+const origen = porId('origen');
+const caminos = porId('caminos');
+
+// El número en el mapa es la posición en el recorrido. El id de la sala
+// sigue siendo el original para conservar el progreso de cada nivel.
+// Las coordenadas son porcentajes del espacio disponible para los caminos.
+const recorrido = [
+  { id: 'n1',  x: 50, y: 73, salidas: [2, 3] },
+  { id: 'n2',  x: 31, y: 79, salidas: [4] },
+  { id: 'n3',  x: 69, y: 79, salidas: [5] },
+  { id: 'n4',  x: 24, y: 56, salidas: [6, 7] },
+  { id: 'n5',  x: 76, y: 56, salidas: [7, 8] },
+  { id: 'n6',  x: 10, y: 43, salidas: [9, 10] },
+  { id: 'n11', x: 50, y: 47, salidas: [10, 11] },
+  { id: 'n7',  x: 90, y: 43, salidas: [11, 12] },
+  { id: 'n12', x: 17, y: 22, salidas: [13] },
+  { id: 'n8',  x: 34, y: 34, salidas: [13] },
+  { id: 'n13', x: 66, y: 34, salidas: [14] },
+  { id: 'n9',  x: 83, y: 22, salidas: [14] },
+  { id: 'n10', x: 34, y: 13, salidas: [15] },
+  { id: 'n14', x: 66, y: 13, salidas: [15] },
+  { id: 'n15', x: 50, y:  7, salidas: [] }
+];
+
+function mejoresCristales(sala) {
+  try {
+    const valor = Number(localStorage.getItem('circuito.cristales.' + sala.id));
+    if ([1, 2, 3].includes(valor)) return valor;
+  } catch {
+    // Algunos navegadores bloquean el almacenamiento al abrir el HTML local.
+  }
+  return 0;
+}
+
+const progreso = new Map(niveles.map(sala => [sala, mejoresCristales(sala)]));
+function guardarCristales(sala, cantidad) {
+  const mejor = Math.max(cantidad, progreso.get(sala), mejoresCristales(sala));
+  progreso.set(sala, mejor);
+  try {
+    localStorage.setItem('circuito.cristales.' + sala.id, String(mejor));
+  } catch {
+    // El mapa conserva el resultado en memoria durante esta sesión.
+  }
+}
+
+function crearNodo({ id, x, y, salidas }, indice) {
+  const sala = niveles.find(n => n.id === id);
+  const numero = indice + 1;
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'nodo ' + sala.modo;
+  boton.style.left = x + '%';
+  boton.style.top = y + '%';
+  if (x < 30) boton.classList.add('izquierda');
+  if (x > 70) boton.classList.add('derecha');
+  if (!salidas.length) boton.classList.add('meta');
+
+  const gema = document.createElement('span');
+  gema.className = 'gema';
+  gema.textContent = numero;
+  const premio = document.createElement('span');
+  premio.className = 'premio';
+  const nombre = document.createElement('span');
+  nombre.className = 'nombre-nodo';
+  nombre.textContent = sala.nombreModo + ' · ' + sala.nombre;
+  boton.append(gema, premio, nombre);
+  boton.onclick = () => entrarEnNivel(sala);
+  rutas.append(boton);
+  return { numero, sala, salidas, boton, premio };
+}
+
+const nodos = recorrido.map(crearNodo);
+const nodoPorSala = new Map(nodos.map(nodo => [nodo.sala, nodo]));
+
+function destinosDe(sala) {
+  return nodoPorSala.get(sala).salidas.map(numero => nodos[numero - 1]);
+}
+
+function trazarCamino(c, desde, hasta, encendido, grosor) {
+  const x = desde.offsetLeft, y = desde.offsetTop;
+  const destinoX = hasta.offsetLeft, destinoY = hasta.offsetTop;
+  const medio = (x + destinoX) / 2;
+  c.beginPath();
+  c.moveTo(x, y);
+  if (Math.abs(destinoY - y) > Math.abs(destinoX - x)) {
+    const medioY = (y + destinoY) / 2;
+    c.bezierCurveTo(x, medioY, destinoX, medioY, destinoX, destinoY);
+  } else {
+    c.bezierCurveTo(medio, y, medio, destinoY, destinoX, destinoY);
+  }
+  c.strokeStyle = '#603618';
+  c.lineWidth = grosor;
+  c.stroke();
+  c.strokeStyle = encendido ? '#ffda56' : '#bf8445';
+  c.lineWidth = grosor * .55;
+  c.stroke();
+  if (encendido) {
+    c.strokeStyle = '#fffbb8';
+    c.lineWidth = grosor * .23;
+    c.stroke();
+  }
+}
+
+// Los botones y el zorro comparten el mismo contenedor. Trazamos los
+// caminos entre sus centros para que sigan las posiciones al girar el móvil.
+function dibujarCaminos() {
+  if (mapa.hidden) return;
+  const escala = window.devicePixelRatio || 1;
+  caminos.width = rutas.clientWidth * escala;
+  caminos.height = rutas.clientHeight * escala;
+  const c = caminos.getContext('2d');
+  c.scale(escala, escala);
+  c.lineCap = 'round';
+  const grosor = Math.max(5, Math.min(10, rutas.clientHeight / 65));
+  trazarCamino(c, origen, nodos[0].boton, true, grosor);
+  for (const { sala, boton } of nodos) {
+    for (const destino of destinosDe(sala)) {
+      trazarCamino(c, boton, destino.boton, progreso.get(sala) > 0, grosor);
+    }
+  }
+}
+new ResizeObserver(dibujarCaminos).observe(rutas);
+
+function mostrarMapa() {
+  cancelAnimationFrame(animacion);
+  limpiarEntrada();
+  if (menu.open) menu.close();
+  juego.hidden = true;
+  porId('inicio').hidden = true;
+  mapa.hidden = false;
+
+  let total = 0;
+  for (const { sala, boton, premio } of nodos) {
+    const cantidad = progreso.get(sala);
+    total += cantidad;
+    premio.textContent = cantidad ? textoCristales(cantidad) : '';
+    boton.setAttribute('aria-label', etiquetaNivel(sala) + ' · ' + sala.nombre + ' · ' + cantidad + ' de 3 cristales');
+    boton.setAttribute('aria-current', String(nivel === sala));
+  }
+  porId('total-cristales').textContent = total + ' / ' + niveles.length * 3;
+  dibujarCaminos();
+  const actual = rutas.querySelector('[aria-current="true"]');
+  (actual || porId('titulo-mapa')).focus({ preventScroll: true });
+}
+
+function entrarEnNivel(sala) {
+  mapa.hidden = true;
+  juego.hidden = false;
+  anterior = null;
+  // Al consultar el mapa se puede regresar al mismo nivel sin perder la partida.
+  if (sala === nivel && !partida.ganada) tablero.focus({ preventScroll: true });
+  else cargarSala(sala);
+  animacion = requestAnimationFrame(cuadro);
+}
+
+porId('jugar').onclick = mostrarMapa;
+porId('salas').onclick = porId('elegir').onclick = porId('fin-mapa').onclick = mostrarMapa;
+porId('volver-inicio').onclick = () => {
+  mapa.hidden = true;
+  porId('inicio').hidden = false;
+  porId('jugar').focus({ preventScroll: true });
+};

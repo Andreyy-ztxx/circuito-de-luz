@@ -102,7 +102,6 @@ dialog {
   border: 1px solid #b29660; border-radius: 6px; color: var(--marfil);
   background: #142427; box-shadow: 0 20px 65px #02090bb3;
 }
-dialog[data-vista="salas"] { width: min(760px, calc(100vw - 32px)); }
 dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
 .contenido-menu { border: 1px solid #586052; padding: clamp(17px, 2.5vw, 27px); background: radial-gradient(ellipse at 0 0, #31443c 0, transparent 74%), #19292c; }
 .cabecera-menu { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
@@ -307,10 +306,11 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
   .juego { width: min(100%, calc((100svh - 13px) * 1.667)); }
   .barra { position: absolute; z-index: 2; right: 7px; bottom: 7px; margin: 0; pointer-events: none; }
   .acciones { pointer-events: auto; }
-  .barra .marca, .barra #salas, .barra #sonido, .pie { display: none; }
+  .barra .marca, .barra #salas span, .barra #sonido, .pie { display: none; }
+  .barra #salas { width: 44px; padding: 0; }
   .juego { position: relative; }
   /* Celular acostado: los botones táctiles flotan sobre la parte de abajo del juego. */
-  .mandos { display: flex; justify-content: space-between; position: absolute; left: 8px; bottom: 7px; right: 59px; pointer-events: none; }
+  .mandos { display: flex; justify-content: space-between; position: absolute; left: 8px; bottom: 7px; right: 111px; pointer-events: none; }
   .mandos .movimiento { gap: 7px; }
   .mandos button { pointer-events: auto; min-height: 40px; min-width: 44px; padding: 0 12px; background: #162d30d9; color: var(--marfil); font-weight: 650; touch-action: none; user-select: none; }
   .teclado { display: none; }
@@ -318,25 +318,6 @@ dialog::backdrop { background: #09171dbd; backdrop-filter: blur(4px); }
   .capitulo h2 { font-size: 1.1rem; }
 }
 
-/* Selector de modos: una carta por nivel. */
-.carta { min-height: 44px; border: 1px solid #5a6c63; background: #213538; border-radius: 4px; color: #e8ebd8; font-weight: 650; }
-.carta:hover { background-color: #30453f; border-color: #c7b887; }
-.cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
-.carta { text-align: left; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-.carta[aria-current="true"] { border-color: #e9c483; }
-.titulo-modo { grid-column: 1 / -1; margin: 8px 0 -2px; font: 600 1rem/1.3 var(--serif); color: #e9c483; }
-.titulo-modo:first-child { margin-top: 0; }
-.carta img { width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; border-bottom: 1px solid #667367; }
-.datos-carta { padding: 11px 12px 13px; display: grid; gap: 5px; }
-.datos-carta strong { font: 600 1.18rem/1.2 var(--serif); }
-.datos-carta small { font: 500 .85rem/1.4 var(--sans); color: var(--texto); }
-.datos-carta .detalle { font-size: .68rem; }
-@media (max-width: 600px) and (orientation: portrait) {
-  .cartas { grid-template-columns: 1fr; }
-  .carta { flex-direction: row; align-items: stretch; }
-  .carta img { width: 31%; min-width: 75px; aspect-ratio: auto; border: 0; }
-  .datos-carta { padding: 8px; }
-}
 /* Contador de energía del modo Dijkstra: grande y con barra para que se note. */
 .marcador [hidden] { display: none; }
 .energia { color: #8ff3e4; font-size: 1.05rem; }

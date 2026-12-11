@@ -76,6 +76,13 @@ function crearNodo({ id, x, y, salidas }, indice) {
 const nodos = recorrido.map(crearNodo);
 const nodoPorSala = new Map(nodos.map(nodo => [nodo.sala, nodo]));
 
+// Un nivel está disponible si es el primero o si ya ganaste un nivel que
+// tiene una arista hacia él en el mapa (sus vértices vecinos se desbloquean).
+function disponible(sala) {
+  const { numero } = nodoPorSala.get(sala);
+  return numero === 1 || nodos.some(nodo => progreso.get(nodo.sala) > 0 && nodo.salidas.includes(numero));
+}
+
 function destinosDe(sala) {
   return nodoPorSala.get(sala).salidas.map(numero => nodos[numero - 1]);
 }
@@ -137,8 +144,14 @@ function mostrarMapa() {
   for (const { sala, boton, premio } of nodos) {
     const cantidad = progreso.get(sala);
     total += cantidad;
+    const abierto = disponible(sala);
+    boton.disabled = !abierto;
+    boton.classList.toggle('bloqueado', !abierto);
+    boton.classList.toggle('nuevo', abierto && !cantidad);
     premio.textContent = cantidad ? textoCristales(cantidad) : '';
-    boton.setAttribute('aria-label', etiquetaNivel(sala) + ' · ' + sala.nombre + ' · ' + cantidad + ' de 3 cristales');
+    boton.setAttribute('aria-label', etiquetaNivel(sala) + (abierto
+      ? ' · ' + sala.nombre + ' · ' + cantidad + ' de 3 cristales'
+      : ' · bloqueado'));
     boton.setAttribute('aria-current', String(nivel === sala));
   }
   porId('total-cristales').textContent = total + ' / ' + niveles.length * 3;
@@ -148,6 +161,7 @@ function mostrarMapa() {
 }
 
 function entrarEnNivel(sala) {
+  if (!disponible(sala)) return;
   mapa.hidden = true;
   juego.hidden = false;
   anterior = null;
@@ -163,6 +177,27 @@ porId('salas').onclick = porId('elegir').onclick = porId('fin-mapa').onclick = m
 document.addEventListener('keydown', e => {
   if (e.code === 'Escape' && !mapa.hidden) porId('volver-inicio').click();
 });
+// Borra los cristales guardados y vuelve a bloquear todo menos el nivel 1.
+// Pide un segundo toque para no borrar el progreso por accidente.
+let confirmarBorrado;
+porId('reiniciar-progreso').onclick = function () {
+  if (!confirmarBorrado) {
+    this.textContent = '¿Borrar todo? Toca otra vez';
+    confirmarBorrado = setTimeout(() => {
+      confirmarBorrado = null;
+      this.textContent = 'Reiniciar progreso';
+    }, 3000);
+    return;
+  }
+  clearTimeout(confirmarBorrado);
+  confirmarBorrado = null;
+  for (const sala of niveles) {
+    progreso.set(sala, 0);
+    try { localStorage.removeItem('circuito.cristales.' + sala.id); } catch {}
+  }
+  this.textContent = 'Progreso reiniciado';
+  setTimeout(() => { this.textContent = 'Reiniciar progreso'; }, 1500);
+};
 porId('volver-inicio').onclick = () => {
   mapa.hidden = true;
   porId('inicio').hidden = false;

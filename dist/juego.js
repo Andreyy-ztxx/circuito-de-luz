@@ -152,7 +152,7 @@ function mostrarPanel(vista) {
   porId('cerrar').hidden = victoria;
   if (victoria) llenarVictoria();
   if (!menu.open) menu.showModal();
-  if (victoria) (porId('destinos').firstElementChild || porId('fin-mapa')).focus();
+  if (victoria) porId('fin-mapa').focus();
   else porId('continuar').focus();
 }
 
@@ -175,24 +175,8 @@ function llenarVictoria() {
       ? 'La luz encendió cada receptor una sola vez: un camino de Hamilton. El mínimo de giros lo calcula BFS.'
       : 'El mínimo de giros de espejo lo calcula BFS sobre todas las posiciones de los espejos.';
   }
-  mostrarDestinos();
 }
 
-function mostrarDestinos() {
-  const siguientes = destinosDe(nivel);
-  const opciones = porId('destinos');
-  opciones.replaceChildren();
-  opciones.hidden = !siguientes.length;
-  porId('fin-mapa').classList.toggle('principal', !siguientes.length);
-  for (const { sala } of siguientes) {
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'principal';
-    boton.textContent = etiquetaNivel(sala) + ' · ' + sala.nombre;
-    boton.onclick = () => cargarSala(sala);
-    opciones.append(boton);
-  }
-}
 // Cierra el menú y vuelve al juego (si ya ganaste, vuelve a la ventana de victoria).
 function cerrarPanel() {
   if (partida.ganada) mostrarPanel('victoria');

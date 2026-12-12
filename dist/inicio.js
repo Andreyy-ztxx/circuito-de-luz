@@ -68,7 +68,7 @@ function crearNodo({ id, x, y, salidas }, indice) {
   nombre.className = 'nombre-nodo';
   nombre.textContent = sala.nombreModo + ' · ' + sala.nombre;
   boton.append(gema, premio, nombre);
-  boton.onclick = () => entrarEnNivel(sala);
+  boton.onclick = () => transicion(() => entrarEnNivel(sala));
   rutas.append(boton);
   return { numero, sala, salidas, boton, premio };
 }
@@ -171,11 +171,36 @@ function entrarEnNivel(sala) {
   animacion = requestAnimationFrame(cuadro);
 }
 
-porId('jugar').onclick = mostrarMapa;
-porId('salas').onclick = porId('elegir').onclick = porId('fin-mapa').onclick = mostrarMapa;
+// Transición entre pantallas: la pantalla se oscurece, cambia y vuelve a aclararse.
+// Mientras dura, el telón tapa los clics y el juego ignora el teclado,
+// así un doble toque no abre dos cosas a la vez.
+const telon = porId('telon');
+let enTransicion = false;
+const esperar = ms => new Promise(listo => setTimeout(listo, ms));
+async function transicion(cambio) {
+  if (enTransicion) return;
+  enTransicion = true;
+  limpiarEntrada();
+  const rapido = movimientoReducido.matches;
+  document.body.classList.add('en-transicion');
+  telon.classList.add('activo');
+  if (menu.open) menu.classList.add('saliendo');
+  await esperar(rapido ? 120 : 380);
+  if (menu.open) menu.close();
+  menu.classList.remove('saliendo');
+  cambio();
+  await esperar(rapido ? 40 : 120);
+  telon.classList.remove('activo');
+  await esperar(rapido ? 120 : 420);
+  document.body.classList.remove('en-transicion');
+  enTransicion = false;
+}
+
+porId('jugar').onclick = porId('salas').onclick = porId('elegir').onclick =
+  porId('fin-mapa').onclick = () => transicion(mostrarMapa);
 // Esc en el mapa regresa a la pantalla de inicio, igual que el botón ‹ Inicio.
 document.addEventListener('keydown', e => {
-  if (e.code === 'Escape' && !mapa.hidden) porId('volver-inicio').click();
+  if (e.code === 'Escape' && !mapa.hidden && !enTransicion) porId('volver-inicio').click();
 });
 // Borra los cristales guardados y vuelve a bloquear todo menos el nivel 1.
 // Pide un segundo toque para no borrar el progreso por accidente.
@@ -198,8 +223,8 @@ porId('reiniciar-progreso').onclick = function () {
   this.textContent = 'Progreso reiniciado';
   setTimeout(() => { this.textContent = 'Reiniciar progreso'; }, 1500);
 };
-porId('volver-inicio').onclick = () => {
+porId('volver-inicio').onclick = () => transicion(() => {
   mapa.hidden = true;
   porId('inicio').hidden = false;
   porId('jugar').focus({ preventScroll: true });
-};
+});

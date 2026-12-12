@@ -231,3 +231,20 @@
   font: 600 13px/1 var(--sans);
 }
 #reiniciar-progreso:hover, #reiniciar-progreso:focus-visible { color: #fff5d2; border-color: #ffe7a0; }
+
+/* Telón negro para pasar de una pantalla a otra (ver transicion en inicio.js). */
+#telon {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #02070b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .42s ease-in-out;
+}
+#telon.activo { opacity: .94; pointer-events: auto; transition-duration: .38s; }
+#menu { transition: opacity .3s ease-in; }
+#menu.saliendo, #menu.saliendo::backdrop { opacity: 0; transition: opacity .3s ease-in; }
+@media (prefers-reduced-motion: reduce) {
+  #telon, #telon.activo { transition-duration: .12s; }
+}

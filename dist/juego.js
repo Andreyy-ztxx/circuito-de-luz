@@ -216,7 +216,7 @@ function soltar(clave,tipo){
 }
 // Teclado: Esc abre la pausa, E acciona, y las demás teclas mueven al zorro.
 document.addEventListener('keydown',e=>{
-  if(juego.hidden || menu.open || e.ctrlKey || e.altKey || e.metaKey) return;
+  if(juego.hidden || menu.open || document.body.classList.contains('en-transicion') || e.ctrlKey || e.altKey || e.metaKey) return;
   if(e.code==='Escape'){e.preventDefault();mostrarPanel('pausa');return;}
   if(e.code==='Space' && e.target.closest?.('button')) return;
   if(e.code==='KeyE' && !e.repeat) accionar();

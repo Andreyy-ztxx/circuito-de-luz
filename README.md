@@ -27,7 +27,10 @@ python3 -m http.server 8000 --directory dist
 | Saltar (si lo mantienes, salta más alto) | Espacio, ↑ o W | Saltar |
 | Girar el espejo de la palanca cercana | E | Accionar |
 | Pausa | Esc | botón ⚙ |
-| Elegir nivel | botón **Niveles** | botón del mapa |
+| Volver al mapa | botón **Mapa** o, en la pausa, **Volver al mapa** | botón del mapa |
+| Volver a la portada (desde el mapa) | Esc o **‹ Inicio** | **‹ Inicio** |
+
+El juego abre en una portada con el botón **JUGAR**, que lleva al mapa de niveles. Al terminar un nivel aparecen dos opciones: **Volver a jugar**, que reinicia el mismo nivel, y **Continuar**, que vuelve al mapa. Los cambios de pantalla usan un fundido a oscuro.
 
 Cada palanca tiene una letra y gira el espejo que lleva esa misma letra (`/` ↔ `\`). Si el zorro cae al agua o a las espinas, vuelve al inicio del nivel.
 
@@ -37,6 +40,18 @@ Al ganar, el juego da de 1 a 3 cristales ◆, según qué tan cerca quedó tu so
 
 - **Láseres y Circuitos:** se compara cuántas veces giraste espejos con el mínimo que calcula BFS.
 - **Energía:** se compara cuánta energía gastó la luz con la ruta más barata que calcula Dijkstra.
+
+---
+
+## Mapa de niveles
+
+Los 15 niveles forman un camino con bifurcaciones que mezcla los tres modos. Cada gema muestra el número del nivel en el mapa, y su color indica el modo: turquesa para Láseres, naranja para Energía y morado para Circuitos. Ese mismo número aparece en el juego, por ejemplo "Nivel 9 · Circuitos".
+
+**Desbloqueo.** Al empezar solo está abierto el nivel 1, y los demás tienen un candado. Ganar un nivel desbloquea los niveles a los que llegan sus caminos. Los niveles recién abiertos brillan, y debajo de cada nivel ganado se ven sus cristales.
+
+**Progreso.** Los cristales de cada nivel se guardan en el navegador (`localStorage`), así que se conservan al cerrar la página. El botón **Reiniciar progreso** de la portada los borra. Hay que tocarlo dos veces para evitar borrarlos por accidente.
+
+**El mapa también es un grafo.** Es un grafo dirigido acíclico con 15 vértices y 20 aristas, y desde el nivel 1 se puede llegar a todos los demás. Hay 8 caminos distintos del nivel 1 al 15, y todos tienen 6 aristas, es decir, cada ruta completa pasa por 7 niveles. Un nivel está desbloqueado si es el 1 o si ya ganaste un nivel con una arista hacia él.
 
 ---
 
@@ -70,25 +85,25 @@ donde el vértice (*c*, *d*) significa "la luz está en la casilla *c* y avanza 
 
 ## Los 15 niveles
 
-Para comprobar cada nivel, un programa probó con el motor real del juego todas las 2^*k* posiciones de los espejos y contó cuántas ganan. En los cinco niveles de Energía, el valor de Dijkstra coincide con la ruta ganadora más barata encontrada al probar todas las posiciones. Además, cada nivel se jugó de principio a fin en el navegador, con teclado, en tamaño computador y en tamaño celular.
+Para comprobar cada nivel, un programa probó con el motor real del juego todas las 2^*k* posiciones de los espejos y contó cuántas ganan. En los cinco niveles de Energía, el valor de Dijkstra coincide con la ruta ganadora más barata encontrada al probar todas las posiciones. Además, cada nivel se jugó de principio a fin en el navegador, con teclado y entrando desde el mapa, en tamaño computador y en tamaño celular.
 
-| Modo | Nivel | *k* | Posiciones 2^*k* | Ganan | Óptimo |
-|---|---|---|---|---|---|
-| Láseres | 1 · Primer reflejo | 1 | 2 | 1 | 1 giro |
-| | 2 · Dos caminos | 2 | 4 | 3 | 1 giro |
-| | 3 · El rodeo | 4 | 16 | 6 | 2 giros |
-| | 4 · Columnas | 4 | 16 | 3 | 2 giros |
-| | 5 · El templo de espejos | 5 | 32 | 3 | 4 giros |
-| Energía | 1 · Corto o largo (*P* = 20) | 1 | 2 | 1 | gasta 18 |
-| | 2 · Tres rutas (*P* = 22) | 3 | 8 | 6 | gasta 19 |
-| | 3 · El puente (*P* = 24) | 3 | 8 | 3 | gasta 20 |
-| | 4 · Dos puentes (*P* = 31) | 4 | 16 | 4 | gasta 23 |
-| | 5 · Tres puentes (*P* = 33) | 6 | 64 | 5 | gasta 25 |
-| Circuitos | 1 · Tres receptores (\|*Q*\| = 3) | 2 | 4 | 2 | 1 giro |
-| | 2 · El desvío (\|*Q*\| = 4) | 3 | 8 | 2 | 2 giros |
-| | 3 · Doble vuelta (\|*Q*\| = 6) | 4 | 16 | 4 | 2 giros |
-| | 4 · El atajo (\|*Q*\| = 7) | 4 | 16 | 1 | 4 giros |
-| | 5 · El circuito final (\|*Q*\| = 7) | 4 | 16 | 1 | 4 giros |
+| Modo | Nivel | En el mapa | *k* | Posiciones 2^*k* | Ganan | Óptimo |
+|---|---|---|---|---|---|---|
+| Láseres | 1 · Primer reflejo | 1 | 1 | 2 | 1 | 1 giro |
+| | 2 · Dos caminos | 2 | 2 | 4 | 3 | 1 giro |
+| | 3 · El rodeo | 3 | 4 | 16 | 6 | 2 giros |
+| | 4 · Columnas | 4 | 4 | 16 | 3 | 2 giros |
+| | 5 · El templo de espejos | 5 | 5 | 32 | 3 | 4 giros |
+| Energía | 1 · Corto o largo (*P* = 20) | 6 | 1 | 2 | 1 | gasta 18 |
+| | 2 · Tres rutas (*P* = 22) | 8 | 3 | 8 | 6 | gasta 19 |
+| | 3 · El puente (*P* = 24) | 10 | 3 | 8 | 3 | gasta 20 |
+| | 4 · Dos puentes (*P* = 31) | 12 | 4 | 16 | 4 | gasta 23 |
+| | 5 · Tres puentes (*P* = 33) | 13 | 6 | 64 | 5 | gasta 25 |
+| Circuitos | 1 · Tres receptores (\|*Q*\| = 3) | 7 | 2 | 4 | 2 | 1 giro |
+| | 2 · El desvío (\|*Q*\| = 4) | 9 | 3 | 8 | 2 | 2 giros |
+| | 3 · Doble vuelta (\|*Q*\| = 6) | 11 | 4 | 16 | 4 | 2 giros |
+| | 4 · El atajo (\|*Q*\| = 7) | 14 | 4 | 16 | 1 | 4 giros |
+| | 5 · El circuito final (\|*Q*\| = 7) | 15 | 4 | 16 | 1 | 4 giros |
 
 En cada modo la dificultad sube nivel a nivel. Hay más espejos y menos posiciones que ganan, y las estructuras se complican: agua y espinas más anchas, columnas y plataformas que hay que escalar, y palancas en lo alto.
 
@@ -98,8 +113,9 @@ En cada modo la dificultad sube nivel a nivel. Hay más espejos y menos posicion
 
 ```
 dist/
-├── index.html    Página del juego (barra, tablero, menús y controles táctiles)
-├── estilos.css   Estilos y versión para celular
+├── index.html    Página del juego (portada, mapa, tablero, menús y controles táctiles)
+├── estilos.css   Estilos del juego y de la portada, y versión para celular
+├── mapa.css      Estilos del mapa de niveles, candados y transiciones
 ├── rayo.js       Motor (core): grafo del rayo, espejos como funciones y recorrido de la luz
 ├── reglas.js     Cuándo se gana, BFS de giros mínimos, grafo con pesos y Dijkstra
 ├── niveles.js    Los 15 niveles escritos como mapas de casillas
@@ -107,7 +123,8 @@ dist/
 ├── fisica.js     Movimiento del zorro: correr, saltar, gravedad, agua y espinas
 ├── escena.js     Dibujo del nivel en el canvas
 ├── juego.js      Teclado, botones, sonidos, menús y ciclo del juego
-└── arte/         Fondos de cada nivel, zorro, portal y créditos
+├── inicio.js     Portada, mapa de niveles (grafo de 15 vértices), desbloqueo, progreso y transiciones
+└── arte/         Fondos de cada nivel, portada, pergamino del mapa, zorro, portal y créditos
 ```
 
 Está hecho en HTML, CSS y JavaScript, sin librerías.
@@ -146,5 +163,5 @@ El óptimo del nivel (BFS o Dijkstra) se calcula solo al cargarlo.
 - [x] Motor de rayos y los tres modos de juego
 - [x] Los 15 niveles (5 por modo), verificados y jugados en el navegador
 - [x] Fondo propio en cada nivel y versión para celular
-- [ ] Mapa de niveles
+- [x] Portada, mapa de niveles con desbloqueo progresivo y progreso guardado
 - [ ] Demostraciones de los tres enunciados (entrega final: 14 de diciembre de 2026)

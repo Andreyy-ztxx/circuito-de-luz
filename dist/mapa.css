@@ -63,7 +63,7 @@
   width: min(calc(1.18 * var(--lado)), 10.5svh);
   aspect-ratio: 1;
   transform: translate(-50%, -68%);
-  background: url("arte/simbolos.webp") 33.333% 0 / 400% 200%;
+  background: url("arte/simbolos-mapa.webp") 0 0 / 100% 200%;
   image-rendering: pixelated;
 }
 #origen::before {
@@ -207,7 +207,7 @@
   position: absolute;
   width: 78%;
   aspect-ratio: 1;
-  background: url("arte/simbolos.webp") 33.333% 100% / 400% 200%;
+  background: url("arte/simbolos-mapa.webp") 0 100% / 100% 200%;
 }
 .nodo.bloqueado .nombre-nodo { display: none !important; }
 .nodo.bloqueado .gema { transform: none !important; }
@@ -245,6 +245,7 @@
 #telon.activo { opacity: .94; pointer-events: auto; transition-duration: .38s; }
 #menu { transition: opacity .3s ease-in; }
 #menu.saliendo, #menu.saliendo::backdrop { opacity: 0; transition: opacity .3s ease-in; }
+#menu.saliendo { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   #telon, #telon.activo { transition-duration: .12s; }
 }

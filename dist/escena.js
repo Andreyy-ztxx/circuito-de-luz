@@ -264,7 +264,16 @@ function crearEscena(nivel) {
   const angulos = {};
   for (const [id, orientacion] of Object.entries(nivel.orientacionesIniciales)) angulos[id] = anguloEspejo(orientacion);
   const tinte = 'hue-rotate(' + ((nivel.numero % 5) * 14 - 28) + 'deg)';
-  return { capa, fondo: imagenLocal(nivel.fondo), tinte, tema, motas, angulos, particulas: [], camara: null };
+  // Las piezas que se dibujan en cada cuadro, anotadas una sola vez (así no recorremos
+  // las 240 casillas del mapa 60 veces por segundo).
+  const piezas = [];
+  nivel.mapa.forEach((fila, y) => [...fila].forEach((pieza, x) => {
+    if ('/\\oREG'.includes(pieza) || pieza in nivel.orientacionesIniciales || pieza in nivel.palancas) {
+      const [cx, cy] = centro({ x, y });
+      piezas.push({ pieza, x, y, cx, cy, id: x + ',' + y });
+    }
+  }));
+  return { capa, fondo: imagenLocal(nivel.fondo), fondoTenido: null, tinte, tema, motas, angulos, piezas, particulas: [], camara: null };
 }
 
 // El espejo se dibuja como una barra girada: / es -45°, \ es +45°.
@@ -302,13 +311,21 @@ function actualizarEscena(escena, partida, dt) {
 // oscura encima para que se lean bien las piezas y motas de polvo flotando.
 function dibujarFondo(ctx, escena, ancho, alto, t) {
   if (escena.fondo.naturalWidth) {
+    // Cada nivel tiñe un poco distinto su fondo. El filtro es costoso, así que el fondo
+    // teñido se prepara una sola vez y en cada cuadro solo se copia.
+    if (!escena.fondoTenido) {
+      const tenido = document.createElement('canvas');
+      tenido.width = escena.fondo.naturalWidth;
+      tenido.height = escena.fondo.naturalHeight;
+      const c = tenido.getContext('2d');
+      c.filter = escena.tinte;
+      c.drawImage(escena.fondo, 0, 0);
+      escena.fondoTenido = tenido;
+    }
     ctx.imageSmoothingEnabled = true;
     const fraccion = escena.camara / Math.max(1, escena.capa.width-ancho);
     const extra = 8;
-    // Cada nivel tiñe un poco distinto el mismo fondo de su zona.
-    ctx.filter = escena.tinte;
-    ctx.drawImage(escena.fondo, -extra-fraccion*extra, -3, ancho+extra*3, alto+6);
-    ctx.filter = 'none';
+    ctx.drawImage(escena.fondoTenido, -extra-fraccion*extra, -3, ancho+extra*3, alto+6);
   } else {
     caja(ctx, 0, 0, ancho, alto, '#243f4b');
   }
@@ -594,10 +611,8 @@ function dibujarEscena(ctx, escena, partida, t, ancho) {
   dibujarPesos(ctx,partida);
   const ultimo = recorrido.camino[recorrido.camino.length-1];
   const cerca = palancaCercana(partida);
-  // Recorremos el mapa y dibujamos cada pieza según su letra.
-  nivel.mapa.forEach((fila, y) => [...fila].forEach((pieza, x) => {
-    const [cx, cy] = centro({x, y});
-    const id = x + ',' + y;
+  // Dibujamos cada pieza según su letra.
+  for (const { pieza, x, y, cx, cy, id } of escena.piezas) {
     if (pieza === '/' || pieza === '\\') espejo(ctx,cx,cy,anguloEspejo(pieza));
     else if (pieza in partida.orientaciones) espejo(ctx,cx,cy,escena.angulos[pieza],pieza);
     else if (pieza in nivel.palancas) {
@@ -611,7 +626,7 @@ function dibujarEscena(ctx, escena, partida, t, ancho) {
     else if (pieza === 'R') receptor(ctx,cx,cy,recorrido.final === 'receptor',t);
     else if (pieza === 'E') emisor(ctx,cx,cy,nivel.direccion,t);
     else if (pieza === 'G') puerta(ctx,cx,cy,partida.abiertas.portal,t);
-  }));
+  }
   dibujarJugador(ctx,partida.jugador);
   // Cartelito "E" encima de la palanca cercana: avisa que se puede girar.
   if (cerca && !partida.ganada) {

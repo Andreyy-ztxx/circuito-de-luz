@@ -314,6 +314,9 @@ function cuadro(ahora){
   }
   // En celular vertical se ve una parte más angosta del mapa.
   const ancho=movil.matches?448:640;
+  // Con un menú abierto nada se mueve: el último cuadro sigue en el canvas y no hace falta
+  // volver a pintarlo (salvo que el celular gire y el canvas cambie de tamaño).
+  if(menu.open && tablero.width===ancho*2){ animacion = requestAnimationFrame(cuadro); return; }
   if(tablero.width!==ancho*2) tablero.width=ancho*2;
   dibujarEscena(ctx,escena,partida,movimientoReducido.matches?0:tiempoVisual,ancho);
   mantenerTexto('contador',marcador());

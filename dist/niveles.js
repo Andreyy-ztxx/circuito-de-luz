@@ -297,17 +297,17 @@ const niveles = datosNiveles.map(prepararNivel);
 // Arma el mapa completo de un nivel y calcula todo lo que el juego necesitará saber de él.
 function prepararNivel(datos, indice) {
   const modo = modos[datos.modo];
-  // Suelo: la fila 9 es donde camina el zorro y la fila 10 es el piso de piedra.
-  const fila9 = Array(20).fill('.');
-  const fila10 = Array(20).fill('#');
-  fila9[1] = 'S'; fila9[18] = 'G'; // el zorro empieza a la izquierda y el portal está a la derecha
+  // Suelo: la fila 10 del mapa es donde camina el zorro y la fila 11 es el piso de piedra.
+  const camino = Array(20).fill('.');
+  const piso = Array(20).fill('#');
+  camino[1] = 'S'; camino[18] = 'G'; // el zorro empieza a la izquierda y el portal está a la derecha
   // Bloques de piedra a ras del suelo: escalones para subir a las columnas.
-  for (const x of datos.bloques ?? []) fila9[x] = '#';
+  for (const x of datos.bloques ?? []) camino[x] = '#';
   // El agua va en el piso (se cae dentro); las espinas van encima del piso.
   for (const [x, tipo] of Object.entries(datos.peligros)) {
-    if (tipo === '~') fila10[x] = '~'; else fila9[x] = '^';
+    if (tipo === '~') piso[x] = '~'; else camino[x] = '^';
   }
-  const mapa = ['.'.repeat(20), ...datos.cielo, fila9.join(''), fila10.join('')].map(fila => [...fila]);
+  const mapa = ['.'.repeat(20), ...datos.cielo, camino.join(''), piso.join('')].map(fila => [...fila]);
   // Una palanca puede ir en el suelo (solo la columna) o encima de una plataforma ([columna, fila]).
   for (const [letra, lugar] of Object.entries(datos.palancas)) {
     const [x, y] = Array.isArray(lugar) ? lugar : [lugar, 10];
@@ -320,7 +320,7 @@ function prepararNivel(datos, indice) {
   mapa.forEach((fila, y) => [...fila].forEach((pieza, x) => {
     if (pieza === '^' || pieza === '~') peligros.push({ x, y, pieza });
     else if (pieza === 'o') estrellas.push({ x, y }); // receptores de paso
-    else if (/^[a-zA-Z0-9]$/.test(pieza) && pieza !== 'o') posiciones[pieza] = { x, y }; // E, R, S, G, espejos y palancas
+    else if (/^[a-zA-Z0-9]$/.test(pieza)) posiciones[pieza] = { x, y }; // E, R, S, G, espejos y palancas
   }));
   const espejos = Object.keys(datos.espejos).sort();
   // Cada palanca gira el espejo de su mismo orden: a → 1, b → 2, ... (código de la letra menos 96).
@@ -328,17 +328,14 @@ function prepararNivel(datos, indice) {
   for (const letra of Object.keys(datos.palancas)) palancas[letra] = String(letra.charCodeAt(0) - 96);
 
   // Juntamos todo en un solo objeto: este es el "nivel" que usan los demás archivos.
-  // Número del modo (1, 2 o 3) y número del nivel dentro de su modo (1 a 5).
-  const numeroModo = Object.keys(modos).indexOf(datos.modo) + 1;
-  const numeroEnModo = datosNiveles.slice(0, indice).filter(otro => otro.modo === datos.modo).length + 1;
   const nivel = {
-    ...datos, id: 'n' + (indice + 1), numero: indice + 1, numeroModo, numeroEnModo,
-    nombreModo: modo.nombre, descripcion: modo.tema,
+    // El número del mapa (posición en el recorrido) lo pone inicio.js; este solo identifica al nivel.
+    ...datos, id: 'n' + (indice + 1), numero: indice + 1, nombreModo: modo.nombre,
     // Cada nivel puede traer su propio fondo; si no, usa el del modo. Los colores de la piedra son los del modo.
     fondo: 'arte/' + (datos.fondo ?? modo.fondo) + '.webp', tema: modo.fondo,
     mapa, posiciones, peligros, espejos, palancas,
     orientacionesIniciales: datos.espejos, direccion: 'E',
-    totalPaso: estrellas.length, receptoresDePaso: estrellas,
+    totalPaso: estrellas.length,
   };
   // El óptimo de cada nivel lo calcula el propio motor: Dijkstra en energía, BFS en los demás.
   // Así nadie tiene que escribir a mano cuál es la mejor solución.

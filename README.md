@@ -6,11 +6,15 @@ El motor del juego es la teoría de grafos. El recorrido de la luz es un camino 
 
 **Integrantes:** Juan Sebastian Celis Medina, Jhon Carlos Rodríguez, Santiago Cedeño Sabogal y Andreysty Peña Pérez.
 
+### ▶ [Jugar en línea](https://creative-sorbet-ecfa0a.netlify.app)
+
+Funciona en computador y en celular, sin instalar nada.
+
 ---
 
 ## Cómo jugar
 
-No hay que instalar nada. Basta con abrir `dist/index.html` en el navegador, y también funciona en celular.
+La forma más fácil es el [enlace de arriba](https://creative-sorbet-ecfa0a.netlify.app). Para jugar sin internet, basta con abrir `dist/index.html` en el navegador, y también funciona en celular.
 
 Si el navegador bloquea las imágenes al abrir el archivo directamente, se puede servir la carpeta con un servidor local:
 
@@ -109,6 +113,18 @@ En cada modo la dificultad sube nivel a nivel. Hay más espejos y menos posicion
 
 ---
 
+## Lo que demostramos
+
+Cada modo tiene una propiedad que se demuestra a partir del modelo. Las tres usan el mismo hecho del grafo del rayo: **de cada vértice sale a lo sumo una arista**, así que cada rayo sigue un único camino.
+
+1. **Láseres: un rayo enciende como máximo un receptor final.** Un receptor final detiene la luz, porque de él no sale ninguna arista. Como cada rayo sigue un solo camino, termina en a lo sumo un receptor final. Por lo tanto, si un nivel pide *k* receptores finales encendidos al mismo tiempo, necesita **al menos *k* emisores**.
+
+2. **Energía: los 3 cristales piden justo el mínimo.** El valor que calcula Dijkstra es exactamente la menor energía posible. *Existe:* Dijkstra encuentra un camino real del emisor al receptor, y si se ponen los espejos como lo usa ese camino, la luz lo sigue. *Ninguno cuesta menos:* Dijkstra siempre saca el vértice pendiente más cercano, y como todos los pesos son positivos, cualquier otro camino pasa por un vértice que ya está igual o más lejos y después solo suma más. La energía que da cada nivel (*P*) y el margen para 2 o 1 cristal son reglas de diseño que elegimos nosotros; eso no se demuestra.
+
+3. **Circuitos: un receptor de paso con una sola entrada va en un extremo.** En un camino de Hamilton, todo receptor que queda en el medio necesita dos conexiones, una para entrar y otra para salir. Si a un receptor de paso solo se puede llegar por un lado, tiene que ser el primero o el último del recorrido. Como un camino tiene un solo primero y un solo último, **un nivel con 3 o más receptores así no tiene solución**. Con esto revisamos que nuestros niveles sí se puedan ganar.
+
+---
+
 ## Estructura del repositorio
 
 ```
@@ -123,7 +139,7 @@ dist/
 ├── fisica.js     Movimiento del zorro: correr, saltar, gravedad, agua y espinas
 ├── escena.js     Dibujo del nivel en el canvas
 ├── juego.js      Teclado, botones, sonidos, menús y ciclo del juego
-├── inicio.js     Portada, mapa de niveles (grafo de 15 vértices), desbloqueo, progreso y transiciones
+├── inicio.js     Portada y mapa de niveles: el mapa es un grafo dirigido de 15 vértices; desbloqueo, progreso y transiciones
 └── arte/         Fondos de cada nivel, portada, pergamino del mapa, zorro, portal y créditos
 ```
 
@@ -155,13 +171,3 @@ Cada nivel es un objeto en `datosNiveles` (`dist/niveles.js`). El "cielo" son 9 
 ```
 
 El óptimo del nivel (BFS o Dijkstra) se calcula solo al cargarlo.
-
----
-
-## Estado del proyecto
-
-- [x] Motor de rayos y los tres modos de juego
-- [x] Los 15 niveles (5 por modo), verificados y jugados en el navegador
-- [x] Fondo propio en cada nivel y versión para celular
-- [x] Portada, mapa de niveles con desbloqueo progresivo y progreso guardado
-- [ ] Demostraciones de los tres enunciados (entrega final: 14 de diciembre de 2026)

@@ -1,10 +1,35 @@
 'use strict';
 
+// ============================================================
+//  INICIO Y MAPA: la portada, el mapa de niveles y el progreso.
+// ------------------------------------------------------------
+//  El mapa de niveles también es un GRAFO DIRIGIDO:
+//    Vértice = un nivel (15 en total).
+//    Arista  = un camino del mapa que va de un nivel a otro.
+//              Cada nivel guarda sus aristas en "salidas".
+//  No tiene ciclos (siempre se avanza hacia arriba), tiene 20 aristas
+//  y desde el nivel 1 se puede llegar a todos los demás. Hay 8 rutas
+//  distintas del nivel 1 al 15, y cada una pasa por 7 niveles.
+//
+//  Regla de desbloqueo: un nivel está abierto si es el nivel 1, o si
+//  ya ganamos algún nivel que tiene una arista hacia él.
+//
+//  Los cristales que ganamos se guardan en el navegador (localStorage),
+//  así no se pierden al cerrar la página.
+//  Este archivo no toca la luz: solo decide qué niveles se pueden jugar.
+// ============================================================
+
+// Las partes del HTML que usamos: la pantalla del mapa, la capa de los
+// botones, el zorro de abajo (punto de partida) y el canvas de los caminos.
 const mapa = porId('mapa');
 const rutas = porId('rutas');
 const origen = porId('origen');
 const caminos = porId('caminos');
 
+// Los 15 vértices del mapa, en orden. Cada uno lleva:
+//   id:      el nivel que abre (de "niveles.js").
+//   x, y:    dónde se dibuja, en porcentaje del ancho y alto del mapa.
+//   salidas: sus aristas, es decir, a qué números del mapa lleva.
 // El número en el mapa es la posición en el recorrido. El id de la sala
 // sigue siendo el original para conservar el progreso de cada nivel.
 // Las coordenadas son porcentajes del espacio disponible para los caminos.
@@ -26,6 +51,7 @@ const recorrido = [
   { id: 'n15', x: 50, y:  7, salidas: [] }
 ];
 
+// Lee del navegador cuántos cristales (0 a 3) se han ganado en un nivel.
 function mejoresCristales(sala) {
   try {
     const valor = Number(localStorage.getItem('circuito.cristales.' + sala.id));
@@ -36,7 +62,10 @@ function mejoresCristales(sala) {
   return 0;
 }
 
+// "progreso" guarda, para cada nivel, los mejores cristales ganados (0 = no ganado).
 const progreso = new Map(niveles.map(sala => [sala, mejoresCristales(sala)]));
+
+// Guarda el resultado de un nivel, pero solo si mejora el que ya había.
 function guardarCristales(sala, cantidad) {
   const mejor = Math.max(cantidad, progreso.get(sala), mejoresCristales(sala));
   progreso.set(sala, mejor);
@@ -47,6 +76,8 @@ function guardarCristales(sala, cantidad) {
   }
 }
 
+// Crea el botón de un vértice del mapa: la gema con su número, los
+// cristales ganados y el nombre que aparece al pasar el ratón.
 function crearNodo({ id, x, y, salidas }, indice) {
   const sala = niveles.find(n => n.id === id);
   const numero = indice + 1;
@@ -73,6 +104,7 @@ function crearNodo({ id, x, y, salidas }, indice) {
   return { numero, sala, salidas, boton, premio };
 }
 
+// Creamos los 15 vértices y una forma rápida de encontrar el vértice de cada nivel.
 const nodos = recorrido.map(crearNodo);
 const nodoPorSala = new Map(nodos.map(nodo => [nodo.sala, nodo]));
 
@@ -83,10 +115,13 @@ function disponible(sala) {
   return numero === 1 || nodos.some(nodo => progreso.get(nodo.sala) > 0 && nodo.salidas.includes(numero));
 }
 
+// Los vecinos de un nivel: los vértices a los que llegan sus aristas.
 function destinosDe(sala) {
   return nodoPorSala.get(sala).salidas.map(numero => nodos[numero - 1]);
 }
 
+// Dibuja una arista del mapa como un camino curvo entre dos botones.
+// Si el nivel de origen ya se ganó, el camino se ve encendido (dorado).
 function trazarCamino(c, desde, hasta, encendido, grosor) {
   const x = desde.offsetLeft, y = desde.offsetTop;
   const destinoX = hasta.offsetLeft, destinoY = hasta.offsetTop;
@@ -132,6 +167,8 @@ function dibujarCaminos() {
 }
 new ResizeObserver(dibujarCaminos).observe(rutas);
 
+// Muestra el mapa: revisa qué niveles están abiertos con la regla de
+// desbloqueo, pone candados a los demás y suma los cristales ganados.
 function mostrarMapa() {
   cancelAnimationFrame(animacion);
   limpiarEntrada();
@@ -160,6 +197,7 @@ function mostrarMapa() {
   (actual || porId('titulo-mapa')).focus({ preventScroll: true });
 }
 
+// Entra a un nivel desde el mapa (solo si está desbloqueado).
 function entrarEnNivel(sala) {
   if (!disponible(sala)) return;
   mapa.hidden = true;
@@ -196,6 +234,7 @@ async function transicion(cambio) {
   enTransicion = false;
 }
 
+// Todos los botones que llevan al mapa: JUGAR, el botón Mapa, el de la pausa y el de victoria.
 porId('jugar').onclick = porId('salas').onclick = porId('elegir').onclick =
   porId('fin-mapa').onclick = () => transicion(mostrarMapa);
 // Esc en el mapa regresa a la pantalla de inicio, igual que el botón ‹ Inicio.
@@ -223,6 +262,7 @@ porId('reiniciar-progreso').onclick = function () {
   this.textContent = 'Progreso reiniciado';
   setTimeout(() => { this.textContent = 'Reiniciar progreso'; }, 1500);
 };
+// El botón ‹ Inicio vuelve a la portada.
 porId('volver-inicio').onclick = () => transicion(() => {
   mapa.hidden = true;
   porId('inicio').hidden = false;

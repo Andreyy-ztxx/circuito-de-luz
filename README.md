@@ -10,6 +10,14 @@ El motor del juego es la teoría de grafos. El recorrido de la luz es un camino 
 
 Funciona en computador y en celular, sin instalar nada.
 
+| | |
+|---|---|
+| 🎬 **Video** | [Ver en YouTube](https://youtu.be/_FkYP4IbhvA) (3:58) |
+| 📄 **Documento matemático** | [documento-matematico.pdf](docs/documento-matematico.pdf) |
+| 🔗 **Todo en un lugar** | [ubiquitous-daffodil-890e79.netlify.app](https://ubiquitous-daffodil-890e79.netlify.app) |
+
+<img src="docs/qr-enlaces.png" alt="QR a la página de enlaces" width="160">
+
 ---
 
 ## Cómo jugar

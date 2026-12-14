@@ -117,7 +117,13 @@ En cada modo la dificultad sube nivel a nivel. Hay más espejos y menos posicion
 
 Cada modo tiene una propiedad que se demuestra a partir del modelo. Las tres usan el mismo hecho del grafo del rayo: **de cada vértice sale a lo sumo una arista**, así que cada rayo sigue un único camino.
 
-1. **Láseres: un rayo enciende como máximo un receptor final.** Un receptor final detiene la luz, porque de él no sale ninguna arista. Como cada rayo sigue un solo camino, termina en a lo sumo un receptor final. Por lo tanto, si un nivel pide *k* receptores finales encendidos al mismo tiempo, necesita **al menos *k* emisores**.
+1. **Láseres: BFS da el mínimo de giros.** El mínimo de giros de un nivel es la menor cantidad de espejos que hay que cambiar para llegar a una posición ganadora, y BFS encuentra ese número.
+   - *La luz solo depende de cómo quedaron los espejos.* De cada vértice sale a lo sumo una arista, así que el orden de los giros no importa.
+   - *Girar un espejo dos veces es como no girarlo* (`/` → `\` → `/`). Al final, un espejo queda cambiado solo si se giró un número impar de veces.
+   - *Cuenta mínima.* Si una posición ganadora cambia *d* espejos, cada uno se giró al menos una vez: hacen falta al menos *d* giros, y girar cada uno una vez da exactamente *d*.
+   - *BFS lo encuentra.* BFS revisa primero las posiciones a 1 giro, luego a 2, y así; la primera que gana está a la menor distancia.
+
+   Ejemplo: en "Columnas" hay 4 espejos y 16 posiciones; ganan 3, y la más cercana cambia 2 espejos, así que el mínimo es 2 giros. Además, nunca hacen falta más giros que espejos.
 
 2. **Energía: los 3 cristales piden justo el mínimo.** El valor que calcula Dijkstra es exactamente la menor energía posible. *Existe:* Dijkstra encuentra un camino real del emisor al receptor, y si se ponen los espejos como lo usa ese camino, la luz lo sigue. *Ninguno cuesta menos:* Dijkstra siempre saca el vértice pendiente más cercano, y como todos los pesos son positivos, cualquier otro camino pasa por un vértice que ya está igual o más lejos y después solo suma más. La energía que da cada nivel (*P*) y el margen para 2 o 1 cristal son reglas de diseño que elegimos nosotros; eso no se demuestra.
 

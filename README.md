@@ -12,7 +12,7 @@ Funciona en computador y en celular, sin instalar nada.
 
 | | |
 |---|---|
-| 🎬 **Video** | [Ver en YouTube](https://youtu.be/_FkYP4IbhvA) (3:58) |
+| 🎬 **Video** | [Ver en YouTube](https://youtu.be/nhzUhCTrGp8) (3:58) |
 | 📄 **Documento matemático** | [documento-matematico.pdf](docs/documento-matematico.pdf) |
 | 🔗 **Todo en un lugar** | [ubiquitous-daffodil-890e79.netlify.app](https://ubiquitous-daffodil-890e79.netlify.app) |
 
